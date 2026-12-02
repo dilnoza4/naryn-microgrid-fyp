@@ -1,0 +1,11 @@
+quantity,model,measured,predicted,error_pct
+capacity raw (ageing included),ignore temperature,2.3728,2.8326,19.38
+capacity raw (ageing included),linear,2.3728,2.3641,-0.37
+capacity raw (ageing included),quadratic,2.3728,2.3634,-0.4
+capacity ageing-corrected,ignore temperature,2.5439,2.8326,11.35
+capacity ageing-corrected,linear,2.5439,2.5025,-1.63
+capacity ageing-corrected,quadratic,2.5439,2.4889,-2.16
+r0_mohm,ignore temperature,61.73,21.56,-65.07
+r0_mohm,Arrhenius,61.73,58.52,-5.19
+r10_mohm,ignore temperature,134.62,40.82,-69.68
+r10_mohm,Arrhenius,134.62,137.14,1.87

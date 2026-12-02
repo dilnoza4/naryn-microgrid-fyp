@@ -1,0 +1,38 @@
+Files: 198  converted: 191  skipped: 7
+status
+ok               191
+no_timeseries      7
+
+Converted files per temperature and test type:
+temp_setpoint_c  -20.0  -10.0   0.0    10.0   25.0
+test_type                                         
+c20_ocv              0      0      0      0      1
+charge              12      8     11     11     22
+discharge_1c         0      0      0      0      6
+drive_cycle         17     10     10     16     10
+hppc_discharge       1      1      3      1      2
+hppc_pulse           1      1      2      1      1
+pause               10      5      5     10     12
+test_header          0      0      0      0      1
+
+Rows kept: 8,531,580; dropped NaN rows: 0; duplicate timestamps removed: 1102; files with out-of-order time: 0
+Samples outside 2.5-4.2 V (+-0.05): 11 (flagged, kept)
+Rows with ~0 V logger artefacts dropped: 3
+
+Trise (self-heating) files: 35; combined multi-cycle files (duplicate of split files): 6; exact duplicate records: 3; files marked use_for_training: 182
+
+CAPACITY REFERENCE (full discharge to 2.5 V during the HPPC test at each temperature, low rate):
+ temp_setpoint_c  test_date  ah_discharged   v_min  batt_temp_mean
+            25.0 2017-03-11         2.8326 2.49948           25.93
+            10.0 2017-03-27         2.6502 2.49948           11.39
+            25.0 2017-04-27         2.8019 2.49948           25.82
+             0.0 2017-05-20         2.5029 2.49948            1.23
+             0.0 2017-05-20         2.5029 2.49948            1.23
+             0.0 2017-05-22         2.3787 2.49948            1.09
+           -10.0 2017-06-07         2.3728 2.49948           -9.28
+           -20.0 2017-06-15         2.2353 2.49948           -1.79
+25 C C/20 capacity at start of tests: 2.968 Ah (rated 2.9 Ah)
+25 C 1C capacity at END of tests: 2.407 Ah
+CAUTION 1: drive cycles at 0/-10/-20 C were stopped on purpose at 2.32/2.03/1.74 Ah (80/70/60 % DOD), so their Ah is NOT a capacity. Use the HPPC full discharge above.
+CAUTION 2: temperatures were tested in the order 25 -> 10 -> 0 -> -10 -> -20 C while the cell aged (1C capacity 2.8 -> 2.3 Ah over ~110 cycles, per the dataset readme), so the drop at cold temperatures mixes cold effect and ageing. Correct for ageing (e.g. using test_date) before fitting capacity vs temperature.
+CAUTION 3: battery case temperature rises during tests; use Battery_Temp_degC, not the chamber set-point, as the model input.

@@ -1,0 +1,13 @@
+model,period,MAE,RMSE,nRMSE_%,bias,skill_vs_csp_%
+persistence,all,75.85,118.05,29.61,-0.11,-5.86
+persistence,winter Nov-Mar,53.47,81.27,27.67,-2.94,-5.39
+clearsky_persistence,all,71.72,111.52,27.97,-0.69,0.0
+clearsky_persistence,winter Nov-Mar,51.92,77.12,26.25,4.72,0.0
+climatology,all,73.16,105.14,26.37,7.28,5.71
+climatology,winter Nov-Mar,56.99,81.56,27.77,11.89,-5.76
+ridge,all,61.3,90.84,22.78,5.1,18.54
+ridge,winter Nov-Mar,44.32,65.07,22.15,9.61,15.62
+lightgbm,all,58.68,87.36,21.91,3.66,21.66
+lightgbm,winter Nov-Mar,43.97,66.12,22.51,9.28,14.26
+lightgbm_q20,all,74.56,103.0,25.83,-47.57,7.64
+lightgbm_q20,winter Nov-Mar,51.32,69.25,23.58,-28.22,10.2

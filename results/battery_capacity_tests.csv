@@ -1,0 +1,8 @@
+file,temp_setpoint_c,test_date,throughput_ah,capacity_ah,reached_cutoff,batt_temp_during_discharge,batt_temp_min,soh_est,capacity_aged_corrected_ah
+25degC/5 pulse disch/03-11-17_10.10 3390_dis5_10p.mat,25.0,2017-03-11,9.9339,2.8326,True,26.4535,25.8325,1.0,2.8326
+10degC/5 pulse test/03-27-17_10.29 3423_dis5_10p.mat,10.0,2017-03-27,53.9171,2.6502,True,11.7316,10.7561,0.9915,2.6729
+25degC/Charges and Pauses/04-27-17_11.53 3541_dis5_10p.mat,25.0,2017-04-27,66.0676,2.8019,True,25.8677,25.4177,0.9892,2.8326
+0degC/5 pulse/05-20-17_12.07 3619_dis5_10p.mat,0.0,2017-05-20,74.0139,2.5029,True,1.6223,0.3358,0.9791,2.5563
+0degC/Charges and Pauses/05-22-17_13.48 3623_dis5_10p.mat,0.0,2017-05-22,76.3926,2.3787,True,1.2316,0.3358,0.9761,2.4369
+-10degC/5 pulse test/06-07-17_14.11 3740_dis5_10p.mat,-10.0,2017-06-07,110.6763,2.3728,True,-8.9589,-9.9523,0.9327,2.5439
+-20degC/5 pulse disch/06-15-17_12.33 3789_dis5_10p.mat,-20.0,2017-06-15,125.244,2.2353,True,-18.515,-19.7258,0.9143,2.4448

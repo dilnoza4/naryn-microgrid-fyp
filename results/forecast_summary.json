@@ -1,0 +1,41 @@
+{
+ "train_rows": 701164,
+ "val_rows": 100084,
+ "ridge_alpha": 1000,
+ "lightgbm": {
+  "trees": 95,
+  "cv_trees_per_year": [
+   61,
+   95,
+   133,
+   84,
+   113,
+   95,
+   155
+  ],
+  "train_s": 35.2,
+  "size_kb": 294.8
+ },
+ "lightgbm_q20": {
+  "trees": 186,
+  "cv_trees_per_year": [
+   100,
+   115,
+   186,
+   188,
+   230,
+   103,
+   203
+  ],
+  "train_s": 56.8,
+  "size_kb": 567.7
+ },
+ "q20_coverage_all": 0.781,
+ "q20_coverage_winter": 0.759,
+ "next24h_energy_RMSE_kWh_m2": {
+  "lgb": 0.813,
+  "csp": 1.087,
+  "q20": 1.023
+ },
+ "mean_next24h_energy_kWh_m2": 4.56
+}

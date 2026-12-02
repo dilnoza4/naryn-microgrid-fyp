@@ -1,0 +1,22 @@
+Held-out temperature -10.0 C (model fitted on the other four):
+                      quantity              model  measured  predicted  error_pct
+capacity raw (ageing included) ignore temperature    2.3728     2.8326      19.38
+capacity raw (ageing included)             linear    2.3728     2.3641      -0.37
+capacity raw (ageing included)          quadratic    2.3728     2.3634      -0.40
+     capacity ageing-corrected ignore temperature    2.5439     2.8326      11.35
+     capacity ageing-corrected             linear    2.5439     2.5025      -1.63
+     capacity ageing-corrected          quadratic    2.5439     2.4889      -2.16
+                       r0_mohm ignore temperature   61.7300    21.5600     -65.07
+                       r0_mohm          Arrhenius   61.7300    58.5200      -5.19
+                      r10_mohm ignore temperature  134.6200    40.8200     -69.68
+                      r10_mohm          Arrhenius  134.6200   137.1400       1.87
+
+Final fit (all temperatures):
+  capacity ratio capacity_ah: r(T) = 1 + 0.00489(T-25) + 0.0000014(T-25)^2
+  capacity ratio capacity_aged_corrected_ah: r(T) = 1 + 0.00467(T-25) + 0.0000377(T-25)^2
+  r0_mohm: R(T) = 21.78 * exp(2259 (1/T_K - 1/298.15))
+  r10_mohm: R(T) = 38.77 * exp(2830 (1/T_K - 1/298.15))
+  fit residuals (capacity ratio, raw): 26C +0.71%, 12C -0.03%, 2C +0.28%, -9C -0.22%, -19C +0.06%
+  fit residuals (R10): -20C -5.1%, -10C +1.3%, 0C +4.3%, 11C +7.6%, 26C -7.3%
+
+Model written to models/battery_model.json

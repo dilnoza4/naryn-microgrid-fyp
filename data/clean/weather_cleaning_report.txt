@@ -1,0 +1,62 @@
+NASA POWER: 0 duplicate timestamps removed, 0 missing hours added
+ERA5-Land: 0 duplicate timestamps removed, 0 missing hours added
+ERA5: 0 duplicate timestamps removed, 0 missing hours added
+ERA5 radiation/precip shifted -1 h (end-of-hour -> start-of-hour label); last hour of 2024 becomes NaN
+
+Out-of-range values set to NaN:
+  nasa_ghi: 0
+  nasa_ghi_clearsky: 0
+  nasa_dni: 0
+  nasa_dhi: 0
+  nasa_kt: 0
+  nasa_t2m: 0
+  nasa_rh2m: 0
+  nasa_ws10m: 0
+  nasa_precip_mm: 0
+  era5l_t2m: 0
+  era5l_snow_depth_m: 0
+  era5_ghi: 0
+  era5_t2m: 0
+  era5_cloud_pct: 0
+  nasa_ghi > 1.2*clear-sky+20 (kept, flagged): 2
+
+Missing values before gap filling (max 3 h interpolated):
+  nasa_kt NaN during daytime (left as NaN): 1
+  nasa_ghi: 0 -> 0
+  nasa_ghi_clearsky: 0 -> 0
+  nasa_dni: 0 -> 0
+  nasa_dhi: 0 -> 0
+  nasa_t2m: 0 -> 0
+  nasa_rh2m: 0 -> 0
+  nasa_ws10m: 0 -> 0
+  nasa_precip_mm: 0 -> 0
+  nasa_ps_kpa: 0 -> 0
+  era5l_t2m: 0 -> 0
+  era5l_snow_depth_m: 0 -> 0
+  era5_t2m: 0 -> 0
+  era5_ghi: 1 -> 1
+  era5_bhi: 1 -> 1
+  era5_dhi: 1 -> 1
+  era5_snowfall_cm: 1 -> 1
+  era5_precip_mm: 1 -> 1
+  era5_cloud_pct: 0 -> 0
+  era5_ws10m: 0 -> 0
+
+GHI timestamp alignment, corr(NASA, ERA5 shifted by k h): -3:0.253, -2:0.597, -1:0.851, 0:0.950, 1:0.866, 2:0.625, 3:0.290  -> best k=0
+GHI daily-sum correlation NASA vs ERA5: 0.939
+Temperature NASA - era5l_t2m: mean -4.50 C, MAE 5.17 C, corr 0.939
+Temperature NASA - era5_t2m: mean -5.08 C, MAE 5.56 C, corr 0.944
+Note: NASA POWER's MERRA-2 cell averages ~2987 m, the site and ERA5-Land cell are ~2045 m, so NASA temperatures are expected to read colder.
+
+Site temperature (t2m_site) = ERA5-Land minus month x hour bias vs Naryn station, fitted on 2015-2021 synoptic observations only.
+  train 2015-21: MAE vs station  nasa_t2m 5.73 (winter bias +0.81)  era5l_t2m 2.98 (winter bias +3.01)  t2m_site 2.20 (winter bias -0.00)  
+  val 2022: MAE vs station  nasa_t2m 6.31 (winter bias -2.62)  era5l_t2m 2.56 (winter bias +1.68)  t2m_site 2.16 (winter bias -1.29)  
+  test 2023-24: MAE vs station  nasa_t2m 5.76 (winter bias -0.69)  era5l_t2m 2.84 (winter bias +2.84)  t2m_site 2.44 (winter bias -0.13)  
+
+Snow: station reports depth on 691 days (only days with snow, never 0). ERA5-Land/station depth ratio 2.16 -> ERA5-Land scaled by 0.464 (fitted 2015-2021).
+  test 2023-24 depth MAE on station days: raw 16.0 cm, scaled 5.9 cm
+  snow days/yr (scaled depth > 1 cm) vs station-reported: 2015: 163/81, 2016: 165/73, 2017: 173/81, 2018: 170/68, 2019: 138/64, 2020: 126/74, 2021: 157/62, 2022: 154/60, 2023: 136/59, 2024: 151/69
+
+Rows: 87672  (2015-01-01 00:00:00+00:00 .. 2024-12-31 23:00:00+00:00)
+Split counts: {'test': 17550, 'train': 61362, 'val': 8760}
+Rows with any remaining NaN: 1

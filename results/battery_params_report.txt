@@ -1,0 +1,43 @@
+State-of-health anchors (cumulative throughput Ah -> SOH): 10->1.000, 66->0.989, 169->0.860
+Assumption: capacity fades linearly with Ah throughput between anchors.
+
+Capacity to 2.5 V at 0.3C (first HPPC run per temperature):
+ temp_setpoint_c  test_date  batt_temp_during_discharge  capacity_ah  soh_est  capacity_aged_corrected_ah  reached_cutoff
+            25.0 2017-03-11                      26.454        2.833    1.000                       2.833            True
+            10.0 2017-03-27                      11.732        2.650    0.992                       2.673            True
+             0.0 2017-05-20                       1.622        2.503    0.979                       2.556            True
+           -10.0 2017-06-07                      -8.959        2.373    0.933                       2.544            True
+           -20.0 2017-06-15                     -18.515        2.235    0.914                       2.445            True
+
+Discharge pulses extracted: 230
+temp_setpoint_c  -20.0  -10.0   0.0    10.0   25.0
+c_rate                                            
+0.5                 10     11     12     13     14
+1.0                  9     10     11     13     14
+2.0                  7      9     10     11     13
+4.0                  0      6      9     10     12
+6.0                  0      0      6      9     11
+
+Resistance at 1C, SOC 20-80 % (mOhm):
+                 batt_temp  r0_mohm  r10_mohm  n
+temp_setpoint_c                                 
+-20.0               -19.97    81.97    220.55  5
+-10.0                -9.89    61.73    134.62  5
+ 0.0                  0.45    42.96     87.14  6
+ 10.0                10.72    31.08     58.09  7
+ 25.0                25.75    21.56     40.82  8
+
+Rested voltage before pulses (approx. OCV) by SOC:
+temp_setpoint_c  -20.0  -10.0   0.0    10.0   25.0
+soc_bin                                           
+0.0              3.435  3.413  3.359  3.326  3.237
+0.1              3.465  3.483  3.455  3.405  3.368
+0.2              3.536    NaN  3.522  3.516  3.486
+0.3                NaN  3.573  3.585  3.592  3.550
+0.4              3.611  3.638  3.645    NaN  3.603
+0.5              3.698  3.725  3.734  3.651  3.663
+0.6              3.792  3.820    NaN  3.743  3.768
+0.7              3.876    NaN  3.837  3.851  3.862
+0.8                NaN  3.911  3.930  3.936  3.947
+0.9              4.028  4.052  4.063  4.071  4.081
+1.0              4.179  4.172  4.159  4.158  4.175

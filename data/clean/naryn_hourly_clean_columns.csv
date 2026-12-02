@@ -1,0 +1,35 @@
+column,unit,source,description
+time_utc,ISO 8601 UTC,derived,Start of the hour in UTC (e.g. 2015-01-01 00:00:00+00:00). Values describe the hour that starts here.
+time_local,local time (UTC+6),derived,Same hour in Asia/Bishkek time (no daylight saving).
+nasa_ghi,W/m2,NASA POWER ALLSKY_SFC_SW_DWN,Global horizontal irradiance (all-sky) averaged over the hour. 0 at night.
+nasa_ghi_clearsky,W/m2,NASA POWER CLRSKY_SFC_SW_DWN,Clear-sky global horizontal irradiance. 0 at night.
+nasa_dni,W/m2,NASA POWER ALLSKY_SFC_SW_DNI,Direct normal irradiance (all-sky). 0 at night.
+nasa_dhi,W/m2,NASA POWER ALLSKY_SFC_SW_DIFF,Diffuse horizontal irradiance (all-sky). 0 at night.
+nasa_kt,0-1,NASA POWER ALLSKY_KT,Clearness index from NASA. Empty at night by definition.
+nasa_t2m,degC,NASA POWER T2M (MERRA-2),Air temperature at 2 m. Grid cell averages ~2987 m so it reads 6-7 degC too cold outside winter; prefer t2m_site.
+nasa_rh2m,%,NASA POWER RH2M,Relative humidity at 2 m.
+nasa_ws10m,m/s,NASA POWER WS10M,Wind speed at 10 m.
+nasa_precip_mm,mm per hour,NASA POWER PRECTOTCORR,Bias-corrected precipitation.
+nasa_ps_kpa,kPa,NASA POWER PS,Surface pressure.
+era5l_t2m,degC,ERA5-Land temperature_2m,Air temperature at 2 m (~9 km grid at 2045 m). Too warm on winter nights; prefer t2m_site.
+era5l_snow_depth_m,m,ERA5-Land snow_depth,Snow depth. About 2.2 times the station depth; prefer snow_depth_site_cm.
+era5_t2m,degC,ERA5 temperature_2m,Air temperature at 2 m (~25 km grid). Kept for comparison.
+era5_ghi,W/m2,ERA5 shortwave_radiation,Global horizontal irradiance. Shifted -1 h so it describes the hour starting at time_utc. Empty in the last hour of 2024.
+era5_bhi,W/m2,ERA5 direct_radiation,Direct (beam) irradiance on a horizontal surface. Shifted -1 h like era5_ghi.
+era5_dhi,W/m2,ERA5 diffuse_radiation,Diffuse horizontal irradiance. Shifted -1 h like era5_ghi.
+era5_snowfall_cm,cm per hour,ERA5 snowfall,Snowfall in the hour. Shifted -1 h like era5_ghi.
+era5_precip_mm,mm per hour,ERA5 precipitation,Precipitation in the hour. Shifted -1 h like era5_ghi.
+era5_cloud_pct,%,ERA5 cloud_cover,Total cloud cover.
+era5_ws10m,m/s,ERA5 wind_speed_10m,Wind speed at 10 m (converted from km/h).
+flag_ghi_above_clearsky,true/false,derived,True when nasa_ghi > 1.2 x nasa_ghi_clearsky + 20 W/m2 (2 hours). Values kept.
+is_day,true/false,derived,True when NASA clear-sky irradiance is above 0.
+flag_any_missing,true/false,derived,True if any value column except nasa_kt is empty in this row (only the last hour of 2024).
+clearsky_index,0-1.5,derived,nasa_ghi / nasa_ghi_clearsky when clear-sky > 20 W/m2; empty otherwise (night and low sun).
+station_t2m,degC,Naryn station WMO 36974 (Meteostat),Measured air temperature at synoptic hours (every 3 h UTC); empty in between and in gaps. For checking only.
+t2m_site,degC,derived,Recommended site temperature: era5l_t2m minus a month x hour bias fitted to station_t2m on 2015-2021. Complete every hour.
+snow_depth_site_cm,cm,derived,Recommended snow depth: era5l_snow_depth_m x 100 x 0.464 (ratio to station depth fitted on 2015-2021).
+snow_on_ground,true/false,derived,True when snow_depth_site_cm > 1 cm. Likely an upper estimate (see data/README.md).
+year,year,derived,Calendar year in local time.
+month,1-12,derived,Month in local time.
+hour_local,0-23,derived,Hour of day in local time.
+split,train/val/test,derived,"train = 2015-2021, val = 2022, test = 2023-2024 (by local year). Do not tune anything on test."
