@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testbed wiring simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient lab partner showing one wire at a time
+   IDEA: build the testbed step by step, then switch it on and watch it run
+   PICTURE: the wiring board, new wires blink, current shown as moving dots
+   COLOUR and TYPE: same wire colours as the wiring sheet; Barlow
+   LAYOUT: board on the left, step card + controls + readings on the right */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#14171c);--card:light-dark(#ffffff,#1c2027);--ink:light-dark(#1b1f27,#e8eaee);--mute:light-dark(#5c6370,#a2a9b5);--line:light-dark(#dcd8cf,#333a45);--pos:light-dark(#d1342f,#ff6b5e);--v33:light-dark(#d98200,#ffb347);--scl:light-dark(#7a4fd6,#b39bff);--sda:light-dark(#1d6fd8,#6fb1ff);--ow:light-dark(#178a52,#4fd18e);--ana:light-dark(#8a5a24,#d9a066);--ctl:light-dark(#c2185b,#ff7fb0);--usb:light-dark(#6b7280,#9aa3b2);--hl:light-dark(#0a7cff,#5aa8ff);--sun:#f5b400;--lcd:#0f2a1c;--lcdtx:#6dff9e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .35em}
+h1{font-size:clamp(28px,3.6vw,40px)}h2{font-size:22px}
+.band{padding:clamp(18px,3vw,40px) max(4vw,14px)}.wrap{max-width:1400px;margin:0 auto}
+p{max-width:72ch;margin:.3em 0 .8em}.mute{color:var(--mute)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+@media(max-width:980px){.app{grid-template-columns:minmax(0,1fr)}}
+.board{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;position:sticky;top:10px}
+@media(max-width:980px){.board{position:static}}
+.board svg{width:100%;height:auto;display:block}
+.side{display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stepno{font-size:14px;color:var(--mute);font-weight:600}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+button{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer}
+button.primary{background:var(--hl);border-color:var(--hl);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+.dots-row{display:flex;gap:5px;margin:10px 0 2px;flex-wrap:wrap}
+.dots-row i{width:18px;height:6px;border-radius:3px;background:var(--line);cursor:pointer}
+.dots-row i.done{background:var(--mute)}.dots-row i.cur{background:var(--hl)}
+.ctl{display:grid;gap:12px}
+.ctl label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}
+.ctl input[type=range]{width:100%;accent-color:var(--sun)}
+.ctl input[type=checkbox]{width:20px;height:20px;accent-color:var(--hl)}
+.locked{opacity:.45;pointer-events:none}
+.read{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}
+.read dt{color:var(--mute)}.read dd{margin:0;font-variant-numeric:tabular-nums;font-weight:600}
+pre{margin:0;background:#101318;color:#c9f5d6;border-radius:8px;padding:10px;font-size:11.5px;line-height:1.45;overflow-x:auto;min-height:150px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;padding:6px 4px 0;color:var(--mute)}
+.sw{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
+/* svg */
+svg text{font-family:Barlow,sans-serif;fill:currentColor}
+.box{fill:var(--card);stroke:currentColor;stroke-width:1.5}
+.part .box{transition:stroke .2s,stroke-width .2s}
+.part.hl .box{stroke:var(--hl);stroke-width:3.5}
+.ttl{font-size:14px;font-weight:700}.sub{font-size:11px;fill:var(--mute)}.pin{font-size:10px}
+.w{fill:none;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.w.pw{stroke-width:4.5}
+.off{display:none}
+.w.now{animation:blink .9s ease-in-out infinite;filter:drop-shadow(0 0 3px var(--hl))}
+@keyframes blink{50%{stroke-opacity:.25}}
+.flowdots{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-dasharray:.1 13;opacity:0;pointer-events:none}
+.flowdots.go{opacity:.95;animation:run var(--dur,1.5s) linear infinite}
+.flowdots.go.rev{animation-direction:reverse}
+@keyframes run{to{stroke-dashoffset:-26.2}}
+.jdot{stroke:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <h1>Testbed wiring simulator</h1>
+  <p class="mute">Press Next to add the wires one step at a time, in the same order you will connect them on the bench. New wires blink and the parts they join are outlined in blue. After the last step the testbed switches on: moving dots show where current flows, and the panel on the right shows what each sensor reports and what the Raspberry Pi saves.</p>
+
+  <div class="app">
+    <div class="board">
+      <svg viewBox="0 -32 1000 772" role="img" aria-label="Wiring board for the indoor testbed. Power side on top: solar panel, fuse F1, INA219 number 1, charge controller, fuse F3, relay and 12 volt lamp, with the battery below the controller through fuse F2. Signal side below: ESP8266 in the middle, wired to both INA219 boards, two DS18B20 temperature probes, a light sensor and the relay, and connected by USB to the Raspberry Pi, which is powered through the KWS-1802C meter.">
+        <defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="currentColor" stroke-width="2" opacity=".35"/></pattern></defs>
+
+        <!-- ===== WIRES (data-s = step that adds them) ===== -->
+        <g id="wires">
+          <!-- step 1: battery -->
+          <path class="w pw" data-s="1" data-flow="batp" style="stroke:var(--pos)" d="M450 165 V260"/>
+          <path class="w pw" data-s="1" data-flow="batn" style="stroke:currentColor" d="M520 165 V260"/>
+          <!-- step 2: load -->
+          <path class="w pw" data-s="2" data-flow="load" style="stroke:var(--pos)" d="M600 50 H670"/>
+          <path class="w pw" data-s="2" data-flow="load" style="stroke:var(--pos)" d="M780 50 H880 V108"/>
+          <path class="w pw" data-s="2" data-flow="load" style="stroke:currentColor" d="M880 152 V200 H580 V165"/>
+          <!-- step 3: common ground -->
+          <path class="w" data-s="3" style="stroke:currentColor" d="M520 240 H970"/>
+          <path class="w" data-s="3" style="stroke:currentColor" d="M970 240 V445 H600"/>
+          <circle class="jdot" data-s="3" cx="520" cy="240" r="5" fill="currentColor"/>
+          <circle class="jdot" data-s="3" cx="970" cy="240" r="5" fill="currentColor"/>
+          <!-- step 4: I2C sensors -->
+          <path class="w" data-s="4" style="stroke:var(--v33)" d="M250 140 V200"/>
+          <path class="w" data-s="4" style="stroke:currentColor" d="M275 140 V200"/>
+          <path class="w" data-s="4" style="stroke:var(--sda)" d="M300 140 V200"/>
+          <path class="w" data-s="4" style="stroke:var(--scl)" d="M325 140 V200"/>
+          <path class="w" data-s="4" style="stroke:var(--scl)" d="M325 270 V440 H380"/>
+          <path class="w" data-s="4" style="stroke:var(--sda)" d="M300 270 V460 H380"/>
+          <path class="w" data-s="4" style="stroke:currentColor" d="M275 270 V480 H380"/>
+          <path class="w" data-s="4" style="stroke:var(--v33)" d="M250 270 V500 H380"/>
+          <!-- step 5: DS18B20 -->
+          <path class="w" data-s="5" style="stroke:var(--v33)" d="M210 615 H400 V570"/>
+          <path class="w" data-s="5" style="stroke:var(--ow)" d="M210 635 H430 V570"/>
+          <path class="w" data-s="5" style="stroke:currentColor" d="M210 655 H460 V570"/>
+          <g data-s="5"><circle cx="262" cy="615" r="4" fill="currentColor"/><circle cx="262" cy="635" r="4" fill="currentColor"/><rect x="256" y="619" width="12" height="12" rx="2" class="box"/><text class="pin" x="274" y="629">4.7 kΩ</text></g>
+          <!-- step 6: LDR -->
+          <path class="w" data-s="6" style="stroke:var(--v33)" d="M500 620 V570"/>
+          <path class="w" data-s="6" style="stroke:var(--ana)" d="M530 620 V570"/>
+          <path class="w" data-s="6" style="stroke:currentColor" d="M560 620 V570"/>
+          <!-- step 7: relay control -->
+          <path class="w" data-s="7" style="stroke:var(--pos)" d="M695 30 V-22 H990 V495 H600"/>
+          <path class="w" data-s="7" style="stroke:var(--ctl)" d="M725 30 V-12 H980 V470 H600"/>
+          <path class="w" data-s="7" style="stroke:currentColor" d="M755 30 V-2 H970 V240"/>
+          <!-- step 8: battery voltage tap -->
+          <path class="w" data-s="8" style="stroke:var(--pos)" d="M450 240 H350"/>
+          <circle class="jdot" data-s="8" cx="450" cy="240" r="5" style="fill:var(--pos)"/>
+          <!-- step 9: panel -->
+          <path class="w pw" data-s="9" data-flow="pv" style="stroke:var(--pos)" d="M150 100 H230"/>
+          <path class="w pw" data-s="9" data-flow="pv" style="stroke:var(--pos)" d="M350 100 H400"/>
+          <path class="w pw" data-s="9" data-flow="pvret" style="stroke:currentColor" d="M150 45 H400"/>
+          <!-- step 10: Pi -->
+          <path class="w" data-s="10" style="stroke:var(--usb)" d="M600 540 H700"/>
+          <path class="w" data-s="10" style="stroke:var(--usb)" d="M810 590 V620"/>
+          <path class="w" data-s="10" style="stroke:var(--usb)" d="M810 656 V690"/>
+        </g>
+
+        <!-- fuses (go in with their step) -->
+        <g data-s="9"><rect x="175" y="90" width="36" height="20" rx="4" class="box"/><text class="pin" x="193" y="104" text-anchor="middle">F1</text><text class="sub" x="193" y="84" text-anchor="middle">10 A</text></g>
+        <g data-s="1"><rect x="440" y="185" width="20" height="36" rx="4" class="box"/><text class="pin" x="450" y="207" text-anchor="middle">F2</text><text class="sub" x="434" y="207" text-anchor="end">15 A</text></g>
+        <g data-s="2"><rect x="622" y="40" width="36" height="20" rx="4" class="box"/><text class="pin" x="640" y="54" text-anchor="middle">F3</text><text class="sub" x="640" y="34" text-anchor="middle">5 A</text></g>
+        <g data-s="8"><rect x="384" y="230" width="34" height="20" rx="4" class="box"/><text class="pin" x="401" y="244" text-anchor="middle">F4</text><text class="sub" x="401" y="224" text-anchor="middle">1 A</text></g>
+        <text class="sub" data-s="3" x="745" y="232" text-anchor="middle">common ground (battery −)</text>
+        <text class="sub" data-s="10" x="650" y="532" text-anchor="middle">USB data</text>
+
+        <!-- ===== PARTS ===== -->
+        <g class="part" id="p-panel"><title>Solar panel, 100 W 12 V. About 22 V open circuit, about 6 A short circuit.</title>
+          <rect class="box" x="20" y="20" width="130" height="110" rx="6"/>
+          <rect id="panelSun" x="21" y="21" width="128" height="108" rx="5" style="fill:var(--sun)" opacity="0"/>
+          <g stroke="currentColor" stroke-width="1" opacity=".3"><line x1="63" y1="20" x2="63" y2="130"/><line x1="106" y1="20" x2="106" y2="130"/><line x1="20" y1="75" x2="150" y2="75"/></g>
+          <rect id="panelCover" x="21" y="21" width="128" height="108" rx="5" fill="url(#hatch)"/>
+          <text class="ttl" x="30" y="66">Solar panel</text><text class="sub" id="panelSub" x="30" y="94">covered</text>
+          <text class="pin" x="142" y="49" text-anchor="end">−</text><text class="pin" x="142" y="104" text-anchor="end">+</text>
+        </g>
+
+        <g class="part" id="p-ina1"><title>INA219 #1 measures panel voltage and current. Address 0x40. Needs a 0.01 Ω shunt for 6 A.</title>
+          <rect class="box" x="230" y="75" width="120" height="65" rx="6"/>
+          <text class="pin" x="234" y="104">IN+</text><text class="pin" x="346" y="104" text-anchor="end">IN−</text>
+          <text class="ttl" x="290" y="96" text-anchor="middle">INA219 #1</text><text class="sub" x="290" y="114" text-anchor="middle">panel · 0x40</text>
+          <text class="pin" x="250" y="136" text-anchor="middle">3V3</text><text class="pin" x="275" y="136" text-anchor="middle">GND</text><text class="pin" x="300" y="136" text-anchor="middle">SDA</text><text class="pin" x="325" y="136" text-anchor="middle">SCL</text>
+        </g>
+
+        <g class="part" id="p-ina2"><title>INA219 #2 reads battery voltage only. A0 pads bridged, address 0x41. IN+ and IN− joined.</title>
+          <rect class="box" x="230" y="200" width="120" height="70" rx="6"/>
+          <text class="pin" x="250" y="212" text-anchor="middle">3V3</text><text class="pin" x="275" y="212" text-anchor="middle">GND</text><text class="pin" x="300" y="212" text-anchor="middle">SDA</text><text class="pin" x="325" y="212" text-anchor="middle">SCL</text>
+          <text class="ttl" x="282" y="236" text-anchor="middle">INA219 #2</text><text class="sub" x="282" y="250" text-anchor="middle">battery · 0x41</text>
+          <text class="pin" x="346" y="244" text-anchor="end">IN</text>
+          <text class="pin" x="250" y="266" text-anchor="middle">3V3</text><text class="pin" x="275" y="266" text-anchor="middle">GND</text><text class="pin" x="300" y="266" text-anchor="middle">SDA</text><text class="pin" x="325" y="266" text-anchor="middle">SCL</text>
+        </g>
+
+        <g class="part" id="p-ctl"><title>Charge controller, 12 V. Set the battery type to match your battery.</title>
+          <rect class="box" x="400" y="25" width="200" height="140" rx="6"/>
+          <text class="ttl" x="414" y="66">Charge controller</text>
+          <rect x="430" y="74" width="140" height="48" rx="4" style="fill:var(--lcd)"/>
+          <text id="lcd1" x="500" y="94" text-anchor="middle" style="fill:var(--lcdtx);font:600 13px ui-monospace,Menlo,monospace">OFF</text>
+          <text id="lcd2" x="500" y="113" text-anchor="middle" style="fill:var(--lcdtx);font:600 12px ui-monospace,Menlo,monospace"></text>
+          <text class="pin" x="406" y="49">PV−</text><text class="pin" x="406" y="104">PV+</text>
+          <text class="pin" x="594" y="54" text-anchor="end">LOAD+</text>
+          <text class="pin" x="450" y="158" text-anchor="middle">BAT+</text><text class="pin" x="520" y="158" text-anchor="middle">BAT−</text><text class="pin" x="580" y="158" text-anchor="middle">LOAD−</text>
+        </g>
+
+        <g class="part" id="p-relay"><title>Relay module, 1 channel. Must switch from a 3.3 V signal. NO = lamp off when unpowered.</title>
+          <rect class="box" x="670" y="30" width="110" height="60" rx="6"/>
+          <text class="pin" x="695" y="42" text-anchor="middle">VCC</text><text class="pin" x="725" y="42" text-anchor="middle">IN</text><text class="pin" x="755" y="42" text-anchor="middle">GND</text>
+          <text class="ttl" x="725" y="60" text-anchor="middle">Relay</text>
+          <circle cx="702" cy="78" r="3" fill="currentColor"/><circle cx="748" cy="78" r="3" fill="currentColor"/>
+          <line id="lever" x1="702" y1="78" x2="744" y2="66" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          <text class="pin" x="666" y="68" text-anchor="end">COM</text><text class="pin" x="784" y="68">NO</text>
+        </g>
+
+        <g class="part" id="p-lamp"><title>12 V DC lamp, about 10 W. This is the switched load.</title>
+          <circle id="lampGlow" cx="880" cy="130" r="36" style="fill:var(--sun)" opacity="0"/>
+          <circle class="box" id="lampBulb" cx="880" cy="130" r="22"/>
+          <path d="M865 115 L895 145 M895 115 L865 145" stroke="currentColor" stroke-width="1.5"/>
+          <text class="ttl" x="852" y="176" text-anchor="end">12 V lamp</text>
+        </g>
+
+        <g class="part" id="p-bat"><title>12 V lab battery. Write down its datasheet limits for the battery model.</title>
+          <rect class="box" x="420" y="260" width="160" height="80" rx="6"/>
+          <text class="pin" x="450" y="275" text-anchor="middle">+</text><text class="pin" x="520" y="275" text-anchor="middle">−</text>
+          <text class="ttl" x="500" y="296" text-anchor="middle">Battery 12 V</text>
+          <text class="sub" id="batTxt" x="500" y="312" text-anchor="middle">charge 60 %</text>
+          <rect x="440" y="320" width="120" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1"/>
+          <rect id="batBar" x="441" y="321" width="71" height="8" rx="2" style="fill:var(--ow)"/>
+        </g>
+
+        <g class="part" id="p-esp"><title>ESP8266 on a NodeMCU board. Reads all sensors every minute and sends them to the Pi over USB.</title>
+          <rect class="box" x="380" y="420" width="220" height="150" rx="8"/>
+          <text class="pin" x="386" y="444">D1 SCL</text><text class="pin" x="386" y="464">D2 SDA</text><text class="pin" x="386" y="484">GND</text><text class="pin" x="386" y="504">3V3</text>
+          <text class="pin" x="594" y="449" text-anchor="end">GND</text><text class="pin" x="594" y="474" text-anchor="end">D6</text><text class="pin" x="594" y="499" text-anchor="end">VIN 5 V</text><text class="pin" x="594" y="544" text-anchor="end">USB</text>
+          <text class="ttl" x="490" y="525" text-anchor="middle">ESP8266</text><text class="sub" x="490" y="540" text-anchor="middle">NodeMCU</text>
+          <circle id="espLed" cx="490" cy="500" r="5" fill="none" stroke="currentColor" stroke-width="1"/>
+          <text class="pin" x="400" y="564" text-anchor="middle">3V3</text><text class="pin" x="430" y="564" text-anchor="middle">D5</text><text class="pin" x="460" y="564" text-anchor="middle">GND</text>
+          <text class="pin" x="500" y="564" text-anchor="middle">3V3</text><text class="pin" x="530" y="564" text-anchor="middle">A0</text><text class="pin" x="560" y="564" text-anchor="middle">GND</text>
+        </g>
+
+        <g class="part" id="p-ds"><title>Two DS18B20 probes on one data wire: one on the battery, one in the enclosure.</title>
+          <rect class="box" x="40" y="600" width="170" height="70" rx="6"/>
+          <text class="ttl" x="50" y="626">2 × DS18B20</text><text class="sub" x="50" y="644">battery and enclosure</text>
+          <text class="pin" x="204" y="619" text-anchor="end">VDD</text><text class="pin" x="204" y="639" text-anchor="end">DQ</text><text class="pin" x="204" y="659" text-anchor="end">GND</text>
+        </g>
+
+        <g class="part" id="p-ldr"><title>Light sensor: LDR and a 10 kΩ resistor as a divider into A0.</title>
+          <rect class="box" x="480" y="620" width="120" height="62" rx="6"/>
+          <text class="pin" x="500" y="633" text-anchor="middle">3V3</text><text class="pin" x="530" y="633" text-anchor="middle">OUT</text><text class="pin" x="560" y="633" text-anchor="middle">GND</text>
+          <text class="ttl" x="540" y="654" text-anchor="middle">Light sensor</text><text class="sub" x="540" y="670" text-anchor="middle">LDR + 10 kΩ</text>
+        </g>
+
+        <g class="part" id="p-pi"><title>Raspberry Pi 4B / 400. Reads /dev/ttyUSB0, saves to SQLite, runs the forecast and dispatch.</title>
+          <rect class="box" x="700" y="500" width="220" height="90" rx="8"/>
+          <text class="pin" x="706" y="544">USB</text>
+          <text class="ttl" x="815" y="535" text-anchor="middle">Raspberry Pi 4B</text><text class="sub" x="815" y="551" text-anchor="middle">logger, SQLite, forecast</text>
+          <text class="pin" x="810" y="584" text-anchor="middle">USB-C power</text>
+        </g>
+        <g class="part" id="p-meter"><title>KWS-1802C USB-C meter, measures the Pi's own power use.</title>
+          <rect class="box" x="730" y="620" width="160" height="36" rx="6"/>
+          <text class="ttl" x="810" y="636" text-anchor="middle">KWS-1802C meter</text><text class="sub" id="meterTxt" x="810" y="650" text-anchor="middle">--</text>
+        </g>
+        <g class="part" id="p-psu"><title>Official 5.1 V 3 A USB-C supply, plugged into the mains for the indoor stage.</title>
+          <rect class="box" x="730" y="690" width="160" height="36" rx="6"/>
+          <text class="ttl" x="810" y="707" text-anchor="middle">USB-C supply</text><text class="sub" x="810" y="720" text-anchor="middle">5.1 V 3 A, mains</text>
+        </g>
+      </svg>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--pos)"></i>+12 V / +5 V</span>
+        <span><i class="sw" style="background:var(--ink)"></i>negative, GND</span>
+        <span><i class="sw" style="background:var(--v33)"></i>3.3 V</span>
+        <span><i class="sw" style="background:var(--sda)"></i>SDA</span>
+        <span><i class="sw" style="background:var(--scl)"></i>SCL</span>
+        <span><i class="sw" style="background:var(--ow)"></i>temperature data</span>
+        <span><i class="sw" style="background:var(--ana)"></i>light signal</span>
+        <span><i class="sw" style="background:var(--ctl)"></i>relay signal</span>
+        <span><i class="sw" style="background:var(--usb)"></i>USB</span>
+        <span>A dot means wires are joined. Hover a part for its details.</span>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card" aria-live="polite">
+        <div class="stepno" id="stepNo">Step 0 of 11</div>
+        <h2 id="stepTitle"></h2>
+        <p id="stepText" style="margin-bottom:6px"></p>
+        <div class="dots-row" id="dotsRow"></div>
+        <div class="nav">
+          <button id="prev">Back</button>
+          <button id="next" class="primary">Next</button>
+          <button id="skip">Skip to running</button>
+        </div>
+      </div>
+
+      <div class="card ctl" id="controls">
+        <h2>Controls</h2>
+        <label for="sun">Sunlight on the panel <span id="sunVal">60 %</span></label>
+        <input type="range" id="sun" min="0" max="100" value="60">
+        <label for="lamp">Lamp on (ESP8266 sets D6 high) <input type="checkbox" id="lamp" checked></label>
+        <label for="usb">USB cable plugged in <input type="checkbox" id="usb" checked></label>
+        <p class="mute" style="font-size:14px;margin:0" id="ctlNote">Finish the steps, or press Skip, to switch the testbed on.</p>
+      </div>
+
+      <div class="card">
+        <h2>What the sensors read</h2>
+        <dl class="read">
+          <dt>Panel (INA219 #1)</dt><dd id="rPv">--</dd>
+          <dt>Battery (INA219 #2)</dt><dd id="rBat">--</dd>
+          <dt>Light (A0, 0 to 1023)</dt><dd id="rLight">--</dd>
+          <dt>Temperatures</dt><dd id="rTemp">--</dd>
+          <dt>Relay and lamp</dt><dd id="rRelay">--</dd>
+          <dt>Controller</dt><dd id="rCtl">--</dd>
+        </dl>
+      </div>
+
+      <div class="card">
+        <h2>Raspberry Pi log</h2>
+        <pre id="log"></pre>
+        <p class="mute" style="font-size:13px;margin:8px 0 0">One second here is one minute on the testbed, the same rate the logger saves rows. The numbers come from a rough model of a 100 W panel, a 20 Ah battery and a 10 W lamp, so they show how the parts behave, not exact values for your hardware.</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<script>
+const STEPS=[
+ {t:"All parts laid out",x:"Nothing is connected yet. Cover the panel or turn it face down so it makes no power while you work, and keep every fuse out of its holder. Press Next to add the first wires.",hl:[]},
+ {t:"Battery to the controller",x:"Connect battery + to the controller's BAT+ through fuse F2 (15 A), and battery − to BAT−. Put F2 in last. The controller screen turns on and shows the battery voltage. Set the battery type in its menu now.",hl:["p-bat","p-ctl"]},
+ {t:"Lamp circuit",x:"Run LOAD+ through fuse F3 (5 A) to the relay's COM terminal. Connect the relay's NO terminal to the lamp, and the lamp's other wire back to LOAD−. The lamp stays off, because nothing switches the relay yet.",hl:["p-ctl","p-relay","p-lamp"]},
+ {t:"Common ground",x:"Run a wire from battery − to a GND pin on the ESP8266. Now the 12 V side and the 3.3 V side share the same zero, so the sensors read correctly. Only do this after the continuity test shows PV− and BAT− are joined inside the controller.",hl:["p-bat","p-esp"]},
+ {t:"Both INA219 boards",x:"The two INA219 boards sit on the same four wires: 3V3, GND, SDA to D2 and SCL to D1. Board #1 keeps address 0x40. On board #2, bridge the A0 pads so it answers on 0x41. Use the ESP8266's 3.3 V pin, never 5 V.",hl:["p-ina1","p-ina2","p-esp"]},
+ {t:"Temperature probes",x:"Both DS18B20 probes share one data wire into D5, plus 3V3 and GND. Put a 4.7 kΩ resistor between the data wire and 3V3. Tape one probe to the battery and leave the other loose in the enclosure.",hl:["p-ds","p-esp"]},
+ {t:"Light sensor",x:"The LDR and a 10 kΩ resistor make a divider: 3V3, LDR, then the middle point to A0, then 10 kΩ to GND. More light gives a higher A0 number.",hl:["p-ldr","p-esp"]},
+ {t:"Relay control",x:"Relay VCC goes to the ESP8266's VIN pin (5 V that comes from the USB cable), relay GND to GND, and relay IN to D6. When the code sets D6 high, the relay closes and the lamp gets power.",hl:["p-relay","p-esp"]},
+ {t:"Battery voltage tap",x:"From the battery side of F2, run a thin wire through fuse F4 (1 A) to INA219 #2. Its IN+ and IN− are joined, so no load current passes through the board. It only measures the battery voltage.",hl:["p-ina2","p-bat"]},
+ {t:"Solar panel, last power wire",x:"Panel + goes through fuse F1 (10 A) into INA219 #1 IN+, and IN− goes on to the controller's PV+. Panel − goes straight to PV−. Now uncover the panel. The controller starts charging the battery.",hl:["p-panel","p-ina1","p-ctl"]},
+ {t:"Raspberry Pi",x:"Plug the ESP8266 into the Pi with a USB data cable. The cable powers the ESP8266 and carries the readings; on the Pi it appears as /dev/ttyUSB0. Power the Pi from its own USB-C supply through the KWS-1802C meter.",hl:["p-esp","p-pi","p-meter","p-psu"]},
+ {t:"Switch it on",x:"Everything is connected. Move the sunlight slider, switch the lamp, or unplug the USB cable. With the USB out, the ESP8266 loses power, the relay opens and the lamp goes off. That is the safe state the proposal asks for.",hl:[]}
+];
+const LAST=STEPS.length-1;
+let step=0;
+const $=id=>document.getElementById(id);
+const S={sun:.6,lamp:true,usb:true,soc:.6,tBat:22,tEnc:21,min:600,log:[]};
+
+// moving-dot overlays for power wires
+document.querySelectorAll('#wires [data-flow]').forEach(p=>{
+  const o=p.cloneNode();o.removeAttribute('style');o.setAttribute('class','flowdots');o.dataset.flow=p.dataset.flow;o.dataset.s=p.dataset.s;
+  p.after(o);
+});
+// step dots
+STEPS.forEach((_,i)=>{const d=document.createElement('i');d.title='Step '+i;d.onclick=()=>go(i);$('dotsRow').append(d)});
+
+function go(n){
+  step=Math.max(0,Math.min(LAST,n));
+  document.querySelectorAll('svg [data-s]').forEach(el=>{
+    const s=+el.dataset.s;
+    el.classList.toggle('off',s>step);
+    if(el.classList.contains('w'))el.classList.toggle('now',s===step);
+  });
+  document.querySelectorAll('.part').forEach(p=>p.classList.toggle('hl',STEPS[step].hl.includes(p.id)));
+  $('stepNo').textContent=`Step ${step} of ${LAST}`;
+  $('stepTitle').textContent=STEPS[step].t;
+  $('stepText').textContent=STEPS[step].x;
+  [...$('dotsRow').children].forEach((d,i)=>{d.className=i<step?'done':i===step?'cur':''});
+  $('prev').disabled=step===0;
+  $('next').disabled=step===LAST;
+  $('skip').style.display=step===LAST?'none':'';
+  $('controls').classList.toggle('locked',step!==LAST);
+  $('ctlNote').textContent=step===LAST?'Changes show up within a second.':'Finish the steps, or press Skip, to switch the testbed on.';
+  if(step!==LAST){S.log=[]}
+  draw(model());
+}
+$('prev').onclick=()=>go(step-1);
+$('next').onclick=()=>go(step+1);
+$('skip').onclick=()=>go(LAST);
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')go(step+1);if(e.key==='ArrowLeft')go(step-1)});
+$('sun').oninput=e=>{S.sun=e.target.value/100;$('sunVal').textContent=e.target.value+' %';draw(model())};
+$('lamp').onchange=e=>{S.lamp=e.target.checked;draw(model())};
+$('usb').onchange=e=>{S.usb=e.target.checked;draw(model())};
+
+function model(){
+  const live=step===LAST;
+  const rest=11.9+0.95*S.soc;
+  const espOn=live&&S.usb;
+  const relay=espOn&&S.lamp;
+  const loadOn=relay&&rest>11.6;
+  const iload=loadOn?rest/14.4:0;
+  let ipv=live?6.0*S.sun:0;
+  if(S.soc>=0.995)ipv=Math.min(ipv,iload);
+  const inet=0.97*ipv-iload;
+  const vbat=rest+(inet>0?0.06*inet:0.08*inet);
+  const vpv=!live?0:ipv>0.05?vbat+0.35:(S.sun>0.02?19.5+2.5*S.sun:0);
+  const light=Math.round(15+990*S.sun);
+  return {live,rest,espOn,relay,loadOn,iload,ipv,inet,vbat,vpv,light};
+}
+const f=(v,d)=>v.toFixed(d);
+function hhmm(){const h=Math.floor(S.min/60)%24,m=S.min%60;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')}
+
+function draw(m){
+  // flows
+  const dur=a=>Math.max(.5,2.6-a*.35)+'s';
+  document.querySelectorAll('.flowdots').forEach(o=>{
+    let on=false,rev=false,a=0;
+    const k=o.dataset.flow;
+    if(k==='pv'||k==='pvret'){on=m.ipv>0.05;a=m.ipv;rev=k==='pvret'}
+    else if(k==='batp'||k==='batn'){on=Math.abs(m.inet)>0.05;a=Math.abs(m.inet);rev=(m.inet<0)!==(k==='batn')}
+    else if(k==='load'){on=m.loadOn;a=m.iload*2}
+    o.classList.toggle('go',on);o.classList.toggle('rev',rev);o.style.setProperty('--dur',dur(a));
+  });
+  // panel
+  $('panelCover').style.display=step>=9?'none':'';
+  $('panelSun').setAttribute('opacity',m.live?(0.08+0.5*S.sun):0);
+  $('panelSub').textContent=step<9?'covered':m.live?`sun ${Math.round(S.sun*100)} %`:'uncovered';
+  // controller screen
+  if(step<1){$('lcd1').textContent='OFF';$('lcd2').textContent=''}
+  else if(!m.live){$('lcd1').textContent=`BAT ${f(m.rest,1)} V`;$('lcd2').textContent='LOAD OFF'}
+  else{$('lcd1').textContent=m.ipv>0.05?`CHG ${f(m.ipv,1)} A`:`BAT ${f(m.vbat,1)} V`;$('lcd2').textContent=m.loadOn?'LOAD ON':'LOAD OFF'}
+  // relay + lamp
+  $('lever').setAttribute('x2',m.relay?748:744);$('lever').setAttribute('y2',m.relay?78:66);
+  $('lampGlow').setAttribute('opacity',m.loadOn?.45:0);
+  $('lampBulb').style.fill=m.loadOn?'var(--sun)':'';
+  // battery
+  const pct=Math.round(S.soc*100);
+  $('batTxt').textContent=`charge ${pct} %`+(m.live?(m.inet>0.05?', charging':m.inet<-0.05?', discharging':''):'');
+  $('batBar').setAttribute('width',Math.max(2,118*S.soc));
+  // esp + pi
+  $('espLed').style.fill=m.espOn?'var(--ow)':'none';
+  $('meterTxt').textContent=m.live?`5.10 V  ${f(0.55+0.15*Math.random(),2)} A`:'--';
+  // readings
+  if(m.espOn){
+    $('rPv').textContent=`${f(m.vpv,2)} V, ${f(m.ipv,2)} A, ${f(m.vpv*m.ipv,1)} W`;
+    $('rBat').textContent=`${f(m.vbat,2)} V`;
+    $('rLight').textContent=m.light;
+    $('rTemp').textContent=`battery ${f(S.tBat,1)} °C, box ${f(S.tEnc,1)} °C`;
+    $('rRelay').textContent=m.relay?'relay closed, lamp on':'relay open, lamp off';
+  }else{
+    ['rPv','rBat','rLight','rTemp'].forEach(id=>$(id).textContent=m.live?'no data (ESP8266 has no power)':'--');
+    $('rRelay').textContent=m.live?'relay open, lamp off (safe state)':'--';
+  }
+  $('rCtl').textContent=!m.live?(step>=1?'on, waiting':'--'):m.ipv>0.05?`charging, ${f(m.inet,2)} A into battery`:m.inet<-0.05?'battery feeding the lamp':'idle';
+  // log
+  $('log').textContent=step!==LAST?'Waiting for the wiring to be finished.':'time  pv_V  pv_A  bat_V light t_bat t_box relay\n'+S.log.join('\n');
+}
+
+setInterval(()=>{
+  if(step!==LAST)return;
+  const m=model();
+  S.soc=Math.min(1,Math.max(0.05,S.soc+m.inet/60/20));
+  S.tBat+=((22+0.5*Math.abs(m.inet))-S.tBat)*0.08;
+  S.tEnc+=((20.5+3*S.sun)-S.tEnc)*0.05;
+  S.min++;
+  const line=m.espOn
+    ?`${hhmm()} ${f(m.vpv,2).padStart(5)} ${f(m.ipv,2).padStart(5)} ${f(m.vbat,2).padStart(5)} ${String(m.light).padStart(5)} ${f(S.tBat,1).padStart(5)} ${f(S.tEnc,1).padStart(5)} ${m.relay?'  1':'  0'}`
+    :`${hhmm()}  no data on /dev/ttyUSB0, row skipped`;
+  S.log.push(line);if(S.log.length>8)S.log.shift();
+  draw(model());
+},1000);
+
+go(0);
+</script>
+</body>
+</html>
