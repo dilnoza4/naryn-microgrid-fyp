@@ -27,8 +27,9 @@ ERA5L_VARS = ("temperature_2m,shortwave_radiation,direct_radiation,diffuse_radia
               "snowfall,precipitation,wind_speed_10m")
 ERA5_VARS = ("temperature_2m,shortwave_radiation,direct_radiation,diffuse_radiation,snow_depth,"
              "snowfall,precipitation,cloud_cover,wind_speed_10m")
-STATION = ["https://bulk.meteostat.net/v2/hourly/36974.csv.gz",
-           "https://bulk.meteostat.net/v2/daily/36974.csv.gz"]
+# Observations only: the default Meteostat files fill gaps with model values.
+STATION = ["https://bulk.meteostat.net/v2/hourly/obs/36974.csv.gz",
+           "https://bulk.meteostat.net/v2/daily/obs/36974.csv.gz"]
 
 
 def fetch(url, dest):
@@ -59,8 +60,8 @@ def main(raw):
         jobs.append((OPEN_METEO.format(lat=LAT, lon=LON, y=y, vars=ERA5_VARS, model="era5"),
                      raw / "era5" / f"era5_naryn_hourly_{y}.csv"))
     for url in STATION:
-        kind = url.split("/")[-2]
-        jobs.append((url, raw / "station_naryn" / f"{kind}_36974.csv.gz"))
+        kind = url.split("/")[-3]
+        jobs.append((url, raw / "station_naryn" / f"{kind}_obs_36974.csv.gz"))
     for url, dest in jobs:
         print(f"{dest.relative_to(raw)!s:52} {fetch(url, dest)}")
         if "open-meteo" in url:

@@ -25,7 +25,7 @@ flag_ghi_above_clearsky,true/false,derived,True when nasa_ghi > 1.2 x nasa_ghi_c
 is_day,true/false,derived,True when NASA clear-sky irradiance is above 0.
 flag_any_missing,true/false,derived,True if any value column except nasa_kt is empty in this row (only the last hour of 2024).
 clearsky_index,0-1.5,derived,nasa_ghi / nasa_ghi_clearsky when clear-sky > 20 W/m2; empty otherwise (night and low sun).
-station_t2m,degC,Naryn station WMO 36974 (Meteostat),Measured air temperature at synoptic hours (every 3 h UTC); empty in between and in gaps. For checking only.
+station_t2m,degC,Naryn station WMO 36974 (Meteostat observations),Measured air temperature every 3 h UTC; empty in between and in gaps. Used to check and correct the gridded data.
 t2m_site,degC,derived,Recommended site temperature: era5l_t2m minus a month x hour bias fitted to station_t2m on 2015-2021. Complete every hour.
 snow_depth_site_cm,cm,derived,Recommended snow depth: era5l_snow_depth_m x 100 x 0.464 (ratio to station depth fitted on 2015-2021).
 snow_on_ground,true/false,derived,True when snow_depth_site_cm > 1 cm. Likely an upper estimate (see data/README.md).

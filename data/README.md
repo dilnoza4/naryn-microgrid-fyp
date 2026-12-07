@@ -33,7 +33,7 @@ data/
 │   ├── nasa_power/                    10 CSV files, one per year
 │   ├── era5_land/                     10 CSV files, one per year
 │   ├── era5/                          10 CSV files, one per year
-│   ├── station_naryn/                 hourly_36974.csv.gz, daily_36974.csv.gz
+│   ├── station_naryn/                 hourly_obs_36974.csv.gz, daily_obs_36974.csv.gz
 │   └── panasonic_18650pf/
 │       ├── _mendeley_metadata.json    dataset record incl. SHA-256 of every file
 │       └── Panasonic 18650PF Data/    original folders: one per temperature, .mat files,
@@ -55,10 +55,10 @@ data/
 | `raw/nasa_power` | NASA POWER, NASA Langley Research Center | Irradiance (all-sky, clear-sky, direct, diffuse), clearness index, temperature, humidity, wind, precipitation, pressure | POWER hourly API, community RE, point 41.43, 75.99, UTC |
 | `raw/era5_land` | ERA5-Land, ECMWF / Copernicus Climate Change Service | 2 m temperature and snow depth (the radiation columns are empty from this service) | Open-Meteo archive API, `models=era5_land`, nearest cell 41.5, 75.9, 2045 m |
 | `raw/era5` | ERA5, ECMWF / Copernicus Climate Change Service | Radiation, temperature, snowfall, precipitation, cloud, wind | Open-Meteo archive API, `models=era5`, nearest cell 41.5, 76.0 |
-| `raw/station_naryn` | Naryn weather station, WMO 36974 (41.43 N, 76.00 E, 2039 m), via Meteostat | Measured temperature (hourly file) and snow depth (daily file) | Meteostat bulk files |
+| `raw/station_naryn` | Naryn weather station, WMO 36974 (41.43 N, 76.00 E, 2039 m, in Naryn town), via Meteostat | Measured temperature (hourly file) and snow depth (daily file) | Meteostat bulk files, observations only (no model gap-filling) |
 | `raw/panasonic_18650pf` | Kollmeyer (2018), University of Wisconsin-Madison, Mendeley Data | Voltage, current, Ah, Wh, power and temperatures for a 2.9 Ah cell at 25, 10, 0, -10 and -20 degC | Mendeley public API, every file checked against its SHA-256 hash |
 
-All downloads can be repeated with `python src/download_weather.py data/raw` and `python src/download_panasonic.py data/raw/panasonic_18650pf`. A fresh re-download on 2 December 2026 gave byte-identical weather and station files.
+All downloads can be repeated with `python src/download_weather.py data/raw` and `python src/download_panasonic.py data/raw/panasonic_18650pf`. A fresh re-download on 3 December 2026 gave byte-identical weather and station files.
 
 ### Citing and reuse
 
@@ -83,8 +83,8 @@ Check each provider's terms before redistributing the raw files. The Meteostat b
 
 - NASA POWER CSV: a text header ends with the line `-END HEADER-`. Columns are `YEAR, MO, DY, HR` (UTC) followed by the parameters. `-999` means missing; the clearness index `ALLSKY_KT` is -999 at night.
 - Open-Meteo CSV (ERA5-Land, ERA5): line 1-2 are the grid cell (latitude, longitude, elevation), line 3 is empty, line 4 is the header with units in brackets, for example `temperature_2m (°C)`. Wind speed is in km/h.
-- Meteostat hourly file (gzip CSV, no header): `date, hour, temp, dwpt, rhum, prcp, snow, wdir, wspd, wpgt, pres, tsun, coco`. Only synoptic hours (every 3 h UTC) are treated as real observations; values between them may be model-filled.
-- Meteostat daily file (gzip CSV, no header): `date, tavg, tmin, tmax, prcp, snow, wdir, wspd, wpgt, pres, tsun`. `snow` is depth in mm and is only reported on days with snow.
+- Meteostat hourly observations file (gzip CSV, no header): `date, hour, temp, dwpt, rhum, prcp, snow, wdir, wspd, wpgt, pres, tsun, coco`. The station reports every 3 h UTC. The observation-only files are used because the default Meteostat files fill gaps with model values.
+- Meteostat daily observations file (gzip CSV, no header): `date, tavg, tmin, tmax, prcp, snow, wdir, wspd, wpgt, pres, tsun`. `snow` is depth in mm and is only reported on days with snow.
 - Panasonic `.mat` files: one MATLAB struct `meas` with `TimeStamp, Voltage, Current, Ah, Wh, Power, Battery_Temp_degC, Time, Chamber_Temp_degC`. Current is negative during discharge. The authors' `Readme file - desc of tests performed.txt` explains the test plan.
 
 ## Clean weather file
@@ -107,14 +107,14 @@ What the cleaning did (full numbers in `clean/weather_cleaning_report.txt`):
 1. Put all sources on one UTC hourly index and checked for duplicates and missing hours (none found).
 2. Replaced `-999` with empty values, set night irradiance to 0, and checked physical ranges (no values out of range; 2 hours flagged where all-sky irradiance exceeds clear-sky by more than 20 %).
 3. Aligned ERA5 accumulated values to start-of-hour labels (shift of -1 h).
-4. Built `t2m_site`. Against 27,176 station readings, ERA5-Land is about 3 degC too warm in winter and up to 6 degC on winter evenings, because it misses cold air pooling in the Naryn valley. A mean bias per month and hour of day was fitted on 2015-2021 only and subtracted. On the 2023-2024 test years the winter bias went from +2.8 to -0.1 degC and the mean absolute error from 2.84 to 2.44 degC.
+4. Built `t2m_site`. Against 26,318 station measurements (2015-2024), ERA5-Land is about 3 degC too warm in winter and up to 6 degC on winter evenings, because it misses cold air pooling in the Naryn valley. A mean bias per month and hour of day was fitted on 2015-2021 only and subtracted. On the 2023-2024 test years the winter bias went from +3.0 to -0.2 degC and the mean absolute error from 2.91 to 2.42 degC.
 5. Built `snow_depth_site_cm`. ERA5-Land snow depth is about 2.2 times the station depth, so it was scaled by 0.464 (fitted on 2015-2021). On the test winters the error went from 16 cm to 5.9 cm.
 
 Known limitations:
 
 - Irradiance comes from satellite and reanalysis products, not a sensor on site, so local effects such as snow on panels or valley fog are smoothed.
 - The station reports snow depth only on days with snow, so snow-free days could not be checked. `snow_on_ground` shows about 150 snow days a year against about 70 reported by the station; treat it as an upper estimate.
-- The station has gaps before 2021 (in 2019 only 71 % of synoptic readings exist).
+- The station has gaps before 2021 (in 2019 only 70 % of 3-hourly readings exist).
 
 ## Clean battery files
 

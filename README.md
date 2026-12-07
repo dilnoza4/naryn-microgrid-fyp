@@ -4,6 +4,8 @@ Code and data for the final year project "AI-Driven Microgrid Energy Management 
 
 **Data:** see [data/README.md](data/README.md) for the sources, folder layout, column dictionary, time conventions, cleaning steps and known limitations.
 
+**Testbed wiring simulator:** https://dilnoza4.github.io/naryn-microgrid-fyp/ shows the indoor testbed being wired step by step, then running. The file is [docs/index.html](docs/index.html) and runs in any browser.
+
 ## Repository layout
 
 ```
@@ -16,6 +18,7 @@ src/         download_weather.py, download_panasonic.py   download the raw data
 models/      trained forecast models and the fitted battery model (battery_model.json)
 results/     validation tables, feature importance, battery parameter tables and reports
 tests/       unit tests (python -m pytest tests)
+docs/        testbed wiring simulator, published with GitHub Pages
 ```
 
 All scripts are run from the repository root, for example `python src/clean_weather.py .`. Python 3.10; install the packages with `pip install -r requirements.txt`.
@@ -37,12 +40,12 @@ live Pi readings. `src/train_forecast.py` trains and validates the models. Run t
 | Persistence (yesterday) | 118.1 | −6 % | 81.3 | −5 % |
 | Clear-sky persistence | 111.5 | 0 | 77.1 | 0 |
 | Climatology | 105.1 | +6 % | 81.6 | −6 % |
-| Ridge | 90.9 | +18 % | 65.1 | +16 % |
-| **LightGBM** | **87.4** | **+22 %** | 66.1 | +14 % |
+| Ridge | 90.8 | +19 % | 65.1 | +16 % |
+| **LightGBM** | **86.9** | **+22 %** | 65.0 | +16 % |
 
 - **Proposal target, RMSE at least 10 % below clear-sky persistence: met.** This holds overall and in winter.
-- **Lower quantile (LightGBM, 20 %):** the actual value is above the cautious forecast in 78 % of hours
-  (76 % in winter). The target is about 80 %.
+- **Lower quantile (LightGBM, 20 %):** the actual value is above the cautious forecast in 79 % of hours
+  (77 % in winter). The target is about 80 %.
 - **Next-24 h energy:** RMSE is 0.81 kWh/m² for LightGBM against 1.09 for clear-sky persistence, with a mean of 4.56.
 - **Model size on disk:** about 0.3 MB for the point model and 0.6 MB for the quantile model. Training takes under a minute on the laptop.
 - **Open points:**

@@ -49,9 +49,9 @@ Temperature NASA - era5_t2m: mean -5.08 C, MAE 5.56 C, corr 0.944
 Note: NASA POWER's MERRA-2 cell averages ~2987 m, the site and ERA5-Land cell are ~2045 m, so NASA temperatures are expected to read colder.
 
 Site temperature (t2m_site) = ERA5-Land minus month x hour bias vs Naryn station, fitted on 2015-2021 synoptic observations only.
-  train 2015-21: MAE vs station  nasa_t2m 5.73 (winter bias +0.81)  era5l_t2m 2.98 (winter bias +3.01)  t2m_site 2.20 (winter bias -0.00)  
-  val 2022: MAE vs station  nasa_t2m 6.31 (winter bias -2.62)  era5l_t2m 2.56 (winter bias +1.68)  t2m_site 2.16 (winter bias -1.29)  
-  test 2023-24: MAE vs station  nasa_t2m 5.76 (winter bias -0.69)  era5l_t2m 2.84 (winter bias +2.84)  t2m_site 2.44 (winter bias -0.13)  
+  train 2015-21: MAE vs station  nasa_t2m 5.70 (winter bias +1.07)  era5l_t2m 2.96 (winter bias +3.22)  t2m_site 2.15 (winter bias +0.00)  
+  val 2022: MAE vs station  nasa_t2m 6.37 (winter bias -2.37)  era5l_t2m 2.63 (winter bias +1.82)  t2m_site 2.15 (winter bias -1.39)  
+  test 2023-24: MAE vs station  nasa_t2m 5.78 (winter bias -0.40)  era5l_t2m 2.91 (winter bias +3.03)  t2m_site 2.42 (winter bias -0.21)  
 
 Snow: station reports depth on 691 days (only days with snow, never 0). ERA5-Land/station depth ratio 2.16 -> ERA5-Land scaled by 0.464 (fitted 2015-2021).
   test 2023-24 depth MAE on station days: raw 16.0 cm, scaled 5.9 cm

@@ -65,15 +65,15 @@ def best_lag(a, b, max_lag=3):
 
 
 def load_station(raw):
-    """Naryn WMO 36974 (41.43N 76.00E, 2039 m): hourly temperature and daily snow depth.
-    Only synoptic hours (every 3 h UTC) are treated as real observations."""
+    """Naryn WMO 36974 (41.43N 76.00E, 2039 m, in Naryn town): temperature and daily snow depth.
+    Meteostat observation-only files (no model gap-filling). The station reports every 3 h UTC."""
     names = "date hour temp dwpt rhum prcp snow wdir wspd wpgt pres tsun coco".split()
-    h = pd.read_csv(raw / "station_naryn" / "hourly_36974.csv.gz", header=None, names=names)
+    h = pd.read_csv(raw / "station_naryn" / "hourly_obs_36974.csv.gz", header=None, names=names)
     h.index = (pd.to_datetime(h.date) + pd.to_timedelta(h.hour, "h")).dt.tz_localize("UTC")
     h = h.loc["2015":"2024"]
     temp = h.temp.where(h.index.hour % 3 == 0)
     names = "date tavg tmin tmax prcp snow wdir wspd wpgt pres tsun".split()
-    dd = pd.read_csv(raw / "station_naryn" / "daily_36974.csv.gz", header=None, names=names,
+    dd = pd.read_csv(raw / "station_naryn" / "daily_obs_36974.csv.gz", header=None, names=names,
                      parse_dates=["date"]).set_index("date").loc["2015":"2024"]
     snow_cm = dd.snow / 10.0  # mm -> cm
     return temp.rename("station_t2m"), snow_cm

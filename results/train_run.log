@@ -1,0 +1,87 @@
+dataset built in 2s: train 701,164 rows, val 100,084 rows
+ridge alpha=1000
+lightgbm {'trees': 107, 'cv_trees_per_year': [65, 80, 289, 116, 166, 107, 94], 'train_s': 43.1, 'size_kb': 331.4}
+lightgbm_q20 {'trees': 119, 'cv_trees_per_year': [94, 117, 294, 119, 271, 105, 228], 'train_s': 60.1, 'size_kb': 366.1}
+               model         period   MAE   RMSE  nRMSE_%   bias  skill_vs_csp_%
+         persistence            all 75.85 118.05    29.61  -0.11           -5.86
+         persistence winter Nov-Mar 53.47  81.27    27.67  -2.94           -5.39
+clearsky_persistence            all 71.72 111.52    27.97  -0.69            0.00
+clearsky_persistence winter Nov-Mar 51.92  77.12    26.25   4.72            0.00
+         climatology            all 73.16 105.14    26.37   7.28            5.71
+         climatology winter Nov-Mar 56.99  81.56    27.77  11.89           -5.76
+               ridge            all 61.29  90.84    22.78   5.13           18.54
+               ridge winter Nov-Mar 44.32  65.08    22.16   9.62           15.61
+            lightgbm            all 58.39  86.90    21.79   2.77           22.08
+            lightgbm winter Nov-Mar 43.32  65.03    22.14   8.95           15.67
+        lightgbm_q20            all 75.66 103.87    26.05 -49.70            6.85
+        lightgbm_q20 winter Nov-Mar 53.09  71.24    24.25 -31.05            7.62
+ h  clearsky_persistence  persistence  ridge  lightgbm
+ 1                  50.1        118.0   72.4      48.5
+ 2                  63.4        118.0   73.6      54.4
+ 3                  74.6        118.0   75.5      60.7
+ 4                  85.1        118.0   78.3      68.0
+ 5                  94.8        118.0   81.4      74.5
+ 6                 103.6        118.0   84.9      80.5
+ 7                 110.9        118.0   88.1      85.2
+ 8                 116.2        118.0   90.8      88.9
+ 9                 119.7        118.0   92.7      91.1
+10                 121.8        118.0   94.0      92.2
+11                 122.9        118.0   94.8      92.8
+12                 123.4        118.0   95.2      93.1
+13                 123.5        118.1   95.4      93.2
+14                 123.5        118.1   95.5      93.2
+15                 123.4        118.1   95.6      93.2
+16                 123.3        118.1   95.6      93.4
+17                 122.8        118.1   95.7      93.6
+18                 121.9        118.1   95.6      93.7
+19                 120.5        118.1   95.6      94.0
+20                 118.9        118.1   95.7      94.3
+21                 117.4        118.1   95.9      94.7
+22                 116.1        118.1   96.2      95.1
+23                 116.0        118.1   96.5      95.5
+24                 117.9        118.1   97.0      95.9
+{
+ "train_rows": 701164,
+ "val_rows": 100084,
+ "ridge_alpha": 1000,
+ "lightgbm": {
+  "trees": 107,
+  "cv_trees_per_year": [
+   65,
+   80,
+   289,
+   116,
+   166,
+   107,
+   94
+  ],
+  "train_s": 43.1,
+  "size_kb": 331.4
+ },
+ "lightgbm_q20": {
+  "trees": 119,
+  "cv_trees_per_year": [
+   94,
+   117,
+   294,
+   119,
+   271,
+   105,
+   228
+  ],
+  "train_s": 60.1,
+  "size_kb": 366.1
+ },
+ "q20_coverage_all": 0.789,
+ "q20_coverage_winter": 0.772,
+ "next24h_energy_RMSE_kWh_m2": {
+  "lgb": 0.807,
+  "csp": 1.087,
+  "q20": 1.032
+ },
+ "mean_next24h_energy_kWh_m2": 4.56
+}
+
+real	2m39,712s
+user	8m19,692s
+sys	0m6,492s
