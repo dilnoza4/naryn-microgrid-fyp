@@ -7,50 +7,65 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a patient lab partner showing one wire at a time
-   IDEA: build the testbed step by step, then switch it on and watch it run
-   PICTURE: the wiring board, new wires blink, current shown as moving dots
+/* VOICE: a patient lab partner explaining out loud what the testbed is doing
+   IDEA: build it wire by wire, then run it and narrate every change in plain words
+   PICTURE: the wiring board with live numbers on the wires, moving dots for current, a data dot on the USB cable
    COLOUR and TYPE: same wire colours as the wiring sheet; Barlow
-   LAYOUT: board on the left, step card + controls + readings on the right */
-:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#14171c);--card:light-dark(#ffffff,#1c2027);--ink:light-dark(#1b1f27,#e8eaee);--mute:light-dark(#5c6370,#a2a9b5);--line:light-dark(#dcd8cf,#333a45);--pos:light-dark(#d1342f,#ff6b5e);--v33:light-dark(#d98200,#ffb347);--scl:light-dark(#7a4fd6,#b39bff);--sda:light-dark(#1d6fd8,#6fb1ff);--ow:light-dark(#178a52,#4fd18e);--ana:light-dark(#8a5a24,#d9a066);--ctl:light-dark(#c2185b,#ff7fb0);--usb:light-dark(#6b7280,#9aa3b2);--hl:light-dark(#0a7cff,#5aa8ff);--sun:#f5b400;--lcd:#0f2a1c;--lcdtx:#6dff9e}
+   LAYOUT: board on the left, story + scenarios + controls + readings on the right */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#14171c);--card:light-dark(#ffffff,#1c2027);--ink:light-dark(#1b1f27,#e8eaee);--mute:light-dark(#5c6370,#a2a9b5);--line:light-dark(#dcd8cf,#333a45);--pos:light-dark(#d1342f,#ff6b5e);--v33:light-dark(#d98200,#ffb347);--scl:light-dark(#7a4fd6,#b39bff);--sda:light-dark(#1d6fd8,#6fb1ff);--ow:light-dark(#178a52,#4fd18e);--ana:light-dark(#8a5a24,#d9a066);--ctl:light-dark(#c2185b,#ff7fb0);--usb:light-dark(#6b7280,#9aa3b2);--hl:light-dark(#0a7cff,#5aa8ff);--sun:#f5b400;--lcd:#0f2a1c;--lcdtx:#6dff9e;--tint:light-dark(#eef5ff,#1a2533)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .35em}
-h1{font-size:clamp(28px,3.6vw,40px)}h2{font-size:22px}
-.band{padding:clamp(18px,3vw,40px) max(4vw,14px)}.wrap{max-width:1400px;margin:0 auto}
-p{max-width:72ch;margin:.3em 0 .8em}.mute{color:var(--mute)}
-code{font-family:ui-monospace,Menlo,monospace;font-size:.92em}
-.app{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
-@media(max-width:980px){.app{grid-template-columns:minmax(0,1fr)}}
+h1{font-size:clamp(28px,3.6vw,40px)}h2{font-size:21px}
+.band{padding:clamp(18px,3vw,40px) max(3vw,12px)}.wrap{max-width:1440px;margin:0 auto}
+p{max-width:72ch;margin:.3em 0 .7em}.mute{color:var(--mute)}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
+@media(max-width:1000px){.app{grid-template-columns:minmax(0,1fr)}}
 .board{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;position:sticky;top:10px}
-@media(max-width:980px){.board{position:static}}
+@media(max-width:1000px){.board{position:static}}
 .board svg{width:100%;height:auto;display:block}
-.side{display:grid;gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.side{display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 16px}
+.card.now{background:var(--tint);border-color:var(--hl)}
+.now p{margin:.2em 0 .6em;font-size:16.5px}
+.now .tagline{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.now .clock{font-weight:700;font-variant-numeric:tabular-nums;color:var(--mute)}
+.decision{border-left:3px solid var(--hl);padding-left:10px}
 .stepno{font-size:14px;color:var(--mute);font-weight:600}
+.why{color:var(--mute);font-size:15px}
 .nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
-button{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer}
+button{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 13px;cursor:pointer}
 button.primary{background:var(--hl);border-color:var(--hl);color:#fff}
+button.on{border-color:var(--hl);box-shadow:inset 0 0 0 1px var(--hl);background:var(--tint)}
+#dayBtn.on{background:var(--hl);color:#fff}
 button:disabled{opacity:.4;cursor:default}
+.scen{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.scen button{text-align:left;font-size:14.5px;padding:8px 10px}
+.scen .wide{grid-column:1/-1;text-align:center}
 .dots-row{display:flex;gap:5px;margin:10px 0 2px;flex-wrap:wrap}
 .dots-row i{width:18px;height:6px;border-radius:3px;background:var(--line);cursor:pointer}
 .dots-row i.done{background:var(--mute)}.dots-row i.cur{background:var(--hl)}
-.ctl{display:grid;gap:12px}
+.ctl{display:grid;gap:11px}
 .ctl label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}
 .ctl input[type=range]{width:100%;accent-color:var(--sun)}
 .ctl input[type=checkbox]{width:20px;height:20px;accent-color:var(--hl)}
 .locked{opacity:.45;pointer-events:none}
-.read{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}
+.read{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px;margin:0}
 .read dt{color:var(--mute)}.read dd{margin:0;font-variant-numeric:tabular-nums;font-weight:600}
-pre{margin:0;background:#101318;color:#c9f5d6;border-radius:8px;padding:10px;font-size:11.5px;line-height:1.45;overflow-x:auto;min-height:150px}
+pre{margin:0;background:#101318;color:#c9f5d6;border-radius:8px;padding:10px;font-size:11.5px;line-height:1.45;overflow-x:auto;min-height:140px}
+pre .new{background:#1f4d33;display:inline-block;width:100%}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;padding:6px 4px 0;color:var(--mute)}
 .sw{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.hide{display:none!important}
 /* svg */
 svg text{font-family:Barlow,sans-serif;fill:currentColor}
 .box{fill:var(--card);stroke:currentColor;stroke-width:1.5}
-.part .box{transition:stroke .2s,stroke-width .2s}
-.part.hl .box{stroke:var(--hl);stroke-width:3.5}
+.part{cursor:pointer}
+.part .box{transition:stroke .25s,stroke-width .25s}
+.part:hover .box{stroke:var(--hl)}
+.part.hl .box,.part.sel .box{stroke:var(--hl);stroke-width:3.5}
+.part.ping .box{stroke:var(--ow);stroke-width:3.5}
 .ttl{font-size:14px;font-weight:700}.sub{font-size:11px;fill:var(--mute)}.pin{font-size:10px}
 .w{fill:none;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
 .w.pw{stroke-width:4.5}
@@ -62,13 +77,18 @@ svg text{font-family:Barlow,sans-serif;fill:currentColor}
 .flowdots.go.rev{animation-direction:reverse}
 @keyframes run{to{stroke-dashoffset:-26.2}}
 .jdot{stroke:none}
+.tag{display:none}.tag.show{display:inline}
+.tag rect{fill:var(--card);stroke:currentColor;stroke-width:1.2}
+.tag text{font-size:13px;font-weight:700}
+#usbDot.go{animation:send .7s ease-in 1}
+@keyframes send{0%{opacity:1;transform:translateX(0)}90%{opacity:1;transform:translateX(100px)}100%{opacity:0;transform:translateX(100px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <section class="band"><div class="wrap">
   <h1>Testbed wiring simulator</h1>
-  <p class="mute">Press Next to add the wires one step at a time, in the same order you will connect them on the bench. New wires blink and the parts they join are outlined in blue. After the last step the testbed switches on: moving dots show where current flows, and the panel on the right shows what each sensor reports and what the Raspberry Pi saves.</p>
+  <p class="mute">First build the testbed wire by wire with Next, in the order you would connect it on the bench. Then it switches on: moving white dots show current flowing, the numbers on the board show how much, and the blue box on the right explains in plain words what is happening and why. Click any part to learn what it does.</p>
 
   <div class="app">
     <div class="board">
@@ -137,6 +157,7 @@ svg text{font-family:Barlow,sans-serif;fill:currentColor}
           <rect class="box" x="20" y="20" width="130" height="110" rx="6"/>
           <rect id="panelSun" x="21" y="21" width="128" height="108" rx="5" style="fill:var(--sun)" opacity="0"/>
           <g stroke="currentColor" stroke-width="1" opacity=".3"><line x1="63" y1="20" x2="63" y2="130"/><line x1="106" y1="20" x2="106" y2="130"/><line x1="20" y1="75" x2="150" y2="75"/></g>
+          <g id="snow" style="display:none"><rect x="21" y="21" width="128" height="108" rx="5" fill="#ffffff" opacity=".88"/><text x="85" y="120" text-anchor="middle" style="fill:#5c6370;font-size:12px;font-weight:700">snow</text></g>
           <rect id="panelCover" x="21" y="21" width="128" height="108" rx="5" fill="url(#hatch)"/>
           <text class="ttl" x="30" y="66">Solar panel</text><text class="sub" id="panelSub" x="30" y="94">covered</text>
           <text class="pin" x="142" y="49" text-anchor="end">−</text><text class="pin" x="142" y="104" text-anchor="end">+</text>
@@ -145,14 +166,14 @@ svg text{font-family:Barlow,sans-serif;fill:currentColor}
         <g class="part" id="p-ina1"><title>INA219 #1 measures panel voltage and current. Address 0x40. Needs a 0.01 Ω shunt for 6 A.</title>
           <rect class="box" x="230" y="75" width="120" height="65" rx="6"/>
           <text class="pin" x="234" y="104">IN+</text><text class="pin" x="346" y="104" text-anchor="end">IN−</text>
-          <text class="ttl" x="290" y="96" text-anchor="middle">INA219 #1</text><text class="sub" x="290" y="114" text-anchor="middle">panel · 0x40</text>
+          <text class="ttl" x="290" y="96" text-anchor="middle">INA219 #1</text><text class="sub" x="290" y="114" text-anchor="middle">measures panel power</text>
           <text class="pin" x="250" y="136" text-anchor="middle">3V3</text><text class="pin" x="275" y="136" text-anchor="middle">GND</text><text class="pin" x="300" y="136" text-anchor="middle">SDA</text><text class="pin" x="325" y="136" text-anchor="middle">SCL</text>
         </g>
 
         <g class="part" id="p-ina2"><title>INA219 #2 reads battery voltage only. A0 pads bridged, address 0x41. IN+ and IN− joined.</title>
           <rect class="box" x="230" y="200" width="120" height="70" rx="6"/>
           <text class="pin" x="250" y="212" text-anchor="middle">3V3</text><text class="pin" x="275" y="212" text-anchor="middle">GND</text><text class="pin" x="300" y="212" text-anchor="middle">SDA</text><text class="pin" x="325" y="212" text-anchor="middle">SCL</text>
-          <text class="ttl" x="282" y="236" text-anchor="middle">INA219 #2</text><text class="sub" x="282" y="250" text-anchor="middle">battery · 0x41</text>
+          <text class="ttl" x="282" y="236" text-anchor="middle">INA219 #2</text><text class="sub" x="282" y="250" text-anchor="middle">reads battery volts</text>
           <text class="pin" x="346" y="244" text-anchor="end">IN</text>
           <text class="pin" x="250" y="266" text-anchor="middle">3V3</text><text class="pin" x="275" y="266" text-anchor="middle">GND</text><text class="pin" x="300" y="266" text-anchor="middle">SDA</text><text class="pin" x="325" y="266" text-anchor="middle">SCL</text>
         </g>
@@ -197,7 +218,7 @@ svg text{font-family:Barlow,sans-serif;fill:currentColor}
           <rect class="box" x="380" y="420" width="220" height="150" rx="8"/>
           <text class="pin" x="386" y="444">D1 SCL</text><text class="pin" x="386" y="464">D2 SDA</text><text class="pin" x="386" y="484">GND</text><text class="pin" x="386" y="504">3V3</text>
           <text class="pin" x="594" y="449" text-anchor="end">GND</text><text class="pin" x="594" y="474" text-anchor="end">D6</text><text class="pin" x="594" y="499" text-anchor="end">VIN 5 V</text><text class="pin" x="594" y="544" text-anchor="end">USB</text>
-          <text class="ttl" x="490" y="525" text-anchor="middle">ESP8266</text><text class="sub" x="490" y="540" text-anchor="middle">NodeMCU</text>
+          <text class="ttl" x="490" y="525" text-anchor="middle">ESP8266</text><text class="sub" x="490" y="540" text-anchor="middle">reads sensors, drives relay</text>
           <circle id="espLed" cx="490" cy="500" r="5" fill="none" stroke="currentColor" stroke-width="1"/>
           <text class="pin" x="400" y="564" text-anchor="middle">3V3</text><text class="pin" x="430" y="564" text-anchor="middle">D5</text><text class="pin" x="460" y="564" text-anchor="middle">GND</text>
           <text class="pin" x="500" y="564" text-anchor="middle">3V3</text><text class="pin" x="530" y="564" text-anchor="middle">A0</text><text class="pin" x="560" y="564" text-anchor="middle">GND</text>
@@ -229,7 +250,20 @@ svg text{font-family:Barlow,sans-serif;fill:currentColor}
           <rect class="box" x="730" y="690" width="160" height="36" rx="6"/>
           <text class="ttl" x="810" y="707" text-anchor="middle">USB-C supply</text><text class="sub" x="810" y="720" text-anchor="middle">5.1 V 3 A, mains</text>
         </g>
+
+        <!-- sun / moon -->
+        <g id="sky" class="off-live">
+          <g id="sunIcon"><circle cx="85" cy="-8" r="10" style="fill:var(--sun)"/><g stroke="var(--sun)" stroke-width="2.5" stroke-linecap="round"><line x1="85" y1="-26" x2="85" y2="-22"/><line x1="67" y1="-8" x2="71" y2="-8"/><line x1="99" y1="-8" x2="103" y2="-8"/><line x1="72" y1="-21" x2="75" y2="-18"/><line x1="98" y1="-21" x2="95" y2="-18"/></g></g>
+          <path id="moonIcon" d="M92 -18 a11 11 0 1 0 0 20 a8 8 0 1 1 0 -20z" fill="currentColor" opacity=".6" style="display:none"/>
+          <text id="clockTxt" class="ttl" x="112" y="-3">10:00</text>
+        </g>
+        <!-- live value tags -->
+        <g class="tag" id="tagPv"><rect rx="5"/><text x="85" y="160" text-anchor="middle"></text></g>
+        <g class="tag" id="tagBat"><rect rx="5"/><text x="660" y="300" text-anchor="middle"></text></g>
+        <g class="tag" id="tagLamp"><rect rx="5"/><text x="900" y="227" text-anchor="middle"></text></g>
+        <circle id="usbDot" cx="600" cy="540" r="6" style="fill:var(--ow)" opacity="0"/>
       </svg>
+
       <div class="legend">
         <span><i class="sw" style="background:var(--pos)"></i>+12 V / +5 V</span>
         <span><i class="sw" style="background:var(--ink)"></i>negative, GND</span>
@@ -240,15 +274,21 @@ svg text{font-family:Barlow,sans-serif;fill:currentColor}
         <span><i class="sw" style="background:var(--ana)"></i>light signal</span>
         <span><i class="sw" style="background:var(--ctl)"></i>relay signal</span>
         <span><i class="sw" style="background:var(--usb)"></i>USB</span>
-        <span>A dot means wires are joined. Hover a part for its details.</span>
+        <span>White dots: current flowing, in the direction they move. Green dot on the USB cable: one line of readings going to the Pi. A black dot joins wires.</span>
       </div>
     </div>
 
     <div class="side">
-      <div class="card" aria-live="polite">
+      <div class="card now hide" id="nowCard" aria-live="polite">
+        <div class="tagline"><h2>What is happening now</h2><span class="clock" id="nowClock"></span></div>
+        <div id="story"></div>
+      </div>
+
+      <div class="card" id="stepCard">
         <div class="stepno" id="stepNo">Step 0 of 11</div>
         <h2 id="stepTitle"></h2>
-        <p id="stepText" style="margin-bottom:6px"></p>
+        <p id="stepText"></p>
+        <p class="why" id="stepWhy"></p>
         <div class="dots-row" id="dotsRow"></div>
         <div class="nav">
           <button id="prev">Back</button>
@@ -257,13 +297,34 @@ svg text{font-family:Barlow,sans-serif;fill:currentColor}
         </div>
       </div>
 
+      <div class="card" id="scenCard">
+        <h2>Try a situation</h2>
+        <p class="mute" style="font-size:14.5px;margin-top:0">Each button sets up one situation the testbed will meet. Watch the board and read the blue box.</p>
+        <div class="scen">
+          <button data-sc="sunny">Sunny midday</button>
+          <button data-sc="cloudy">Cloudy, lamp on</button>
+          <button data-sc="night">Night, lamp on</button>
+          <button data-sc="snow">Snow on the panel</button>
+          <button data-sc="low">Battery almost empty</button>
+          <button data-sc="usb">USB cable pulled out</button>
+          <button data-sc="day" class="wide primary" id="dayBtn">Play a cloudy winter day</button>
+        </div>
+      </div>
+
       <div class="card ctl" id="controls">
         <h2>Controls</h2>
         <label for="sun">Sunlight on the panel <span id="sunVal">60 %</span></label>
         <input type="range" id="sun" min="0" max="100" value="60">
-        <label for="lamp">Lamp on (ESP8266 sets D6 high) <input type="checkbox" id="lamp" checked></label>
+        <label for="lamp">Pi asks for the lamp on <input type="checkbox" id="lamp" checked></label>
+        <label for="snowBox">Snow on the panel <input type="checkbox" id="snowBox"></label>
         <label for="usb">USB cable plugged in <input type="checkbox" id="usb" checked></label>
-        <p class="mute" style="font-size:14px;margin:0" id="ctlNote">Finish the steps, or press Skip, to switch the testbed on.</p>
+        <p class="mute" style="font-size:14px;margin:0" id="ctlNote"></p>
+      </div>
+
+      <div class="card" id="aboutCard">
+        <h2 id="aboutTitle">About a part</h2>
+        <p id="aboutWhat" style="margin-bottom:.4em">Click any part on the board to see what it is and why the testbed needs it.</p>
+        <p class="why" id="aboutWhy"></p>
       </div>
 
       <div class="card">
@@ -274,14 +335,14 @@ svg text{font-family:Barlow,sans-serif;fill:currentColor}
           <dt>Light (A0, 0 to 1023)</dt><dd id="rLight">--</dd>
           <dt>Temperatures</dt><dd id="rTemp">--</dd>
           <dt>Relay and lamp</dt><dd id="rRelay">--</dd>
-          <dt>Controller</dt><dd id="rCtl">--</dd>
         </dl>
       </div>
 
       <div class="card">
         <h2>Raspberry Pi log</h2>
         <pre id="log"></pre>
-        <p class="mute" style="font-size:13px;margin:8px 0 0">One second here is one minute on the testbed, the same rate the logger saves rows. The numbers come from a rough model of a 100 W panel, a 20 Ah battery and a 10 W lamp, so they show how the parts behave, not exact values for your hardware.</p>
+        <p class="mute" style="font-size:13px;margin:8px 0 0" id="logNote"></p>
+        <p class="mute" style="font-size:13px;margin:6px 0 0">The numbers come from a rough model of a 100 W panel, a 20 Ah battery and a 10 W lamp. They show how the parts behave, not exact values for your hardware.</p>
       </div>
     </div>
   </div>
@@ -289,139 +350,225 @@ svg text{font-family:Barlow,sans-serif;fill:currentColor}
 
 <script>
 const STEPS=[
- {t:"All parts laid out",x:"Nothing is connected yet. Cover the panel or turn it face down so it makes no power while you work, and keep every fuse out of its holder. Press Next to add the first wires.",hl:[]},
- {t:"Battery to the controller",x:"Connect battery + to the controller's BAT+ through fuse F2 (15 A), and battery − to BAT−. Put F2 in last. The controller screen turns on and shows the battery voltage. Set the battery type in its menu now.",hl:["p-bat","p-ctl"]},
- {t:"Lamp circuit",x:"Run LOAD+ through fuse F3 (5 A) to the relay's COM terminal. Connect the relay's NO terminal to the lamp, and the lamp's other wire back to LOAD−. The lamp stays off, because nothing switches the relay yet.",hl:["p-ctl","p-relay","p-lamp"]},
- {t:"Common ground",x:"Run a wire from battery − to a GND pin on the ESP8266. Now the 12 V side and the 3.3 V side share the same zero, so the sensors read correctly. Only do this after the continuity test shows PV− and BAT− are joined inside the controller.",hl:["p-bat","p-esp"]},
- {t:"Both INA219 boards",x:"The two INA219 boards sit on the same four wires: 3V3, GND, SDA to D2 and SCL to D1. Board #1 keeps address 0x40. On board #2, bridge the A0 pads so it answers on 0x41. Use the ESP8266's 3.3 V pin, never 5 V.",hl:["p-ina1","p-ina2","p-esp"]},
- {t:"Temperature probes",x:"Both DS18B20 probes share one data wire into D5, plus 3V3 and GND. Put a 4.7 kΩ resistor between the data wire and 3V3. Tape one probe to the battery and leave the other loose in the enclosure.",hl:["p-ds","p-esp"]},
- {t:"Light sensor",x:"The LDR and a 10 kΩ resistor make a divider: 3V3, LDR, then the middle point to A0, then 10 kΩ to GND. More light gives a higher A0 number.",hl:["p-ldr","p-esp"]},
- {t:"Relay control",x:"Relay VCC goes to the ESP8266's VIN pin (5 V that comes from the USB cable), relay GND to GND, and relay IN to D6. When the code sets D6 high, the relay closes and the lamp gets power.",hl:["p-relay","p-esp"]},
- {t:"Battery voltage tap",x:"From the battery side of F2, run a thin wire through fuse F4 (1 A) to INA219 #2. Its IN+ and IN− are joined, so no load current passes through the board. It only measures the battery voltage.",hl:["p-ina2","p-bat"]},
- {t:"Solar panel, last power wire",x:"Panel + goes through fuse F1 (10 A) into INA219 #1 IN+, and IN− goes on to the controller's PV+. Panel − goes straight to PV−. Now uncover the panel. The controller starts charging the battery.",hl:["p-panel","p-ina1","p-ctl"]},
- {t:"Raspberry Pi",x:"Plug the ESP8266 into the Pi with a USB data cable. The cable powers the ESP8266 and carries the readings; on the Pi it appears as /dev/ttyUSB0. Power the Pi from its own USB-C supply through the KWS-1802C meter.",hl:["p-esp","p-pi","p-meter","p-psu"]},
- {t:"Switch it on",x:"Everything is connected. Move the sunlight slider, switch the lamp, or unplug the USB cable. With the USB out, the ESP8266 loses power, the relay opens and the lamp goes off. That is the safe state the proposal asks for.",hl:[]}
+ {t:"All parts laid out",x:"Nothing is connected yet. The panel is covered so it makes no power while you work, and every fuse is out of its holder.",y:"Why: a solar panel in light is always live. Covering it means no wire you touch can carry current until you are ready."},
+ {t:"Battery to the controller",x:"Battery + goes to the controller's BAT+ through fuse F2 (15 A), and battery − goes to BAT−. The controller screen turns on and shows the battery voltage.",y:"Why first: the controller learns the system voltage (12 V) from the battery. Connecting the panel before the battery can damage the controller."},
+ {t:"Lamp circuit",x:"LOAD+ goes through fuse F3 (5 A) to the relay's COM terminal. The relay's NO terminal goes to the lamp, and the lamp's other wire returns to LOAD−.",y:"Why: the lamp stands in for a real load in a remote building. The relay sits in its wire so the Pi can switch it on and off. NO (normally open) means the lamp is off whenever the relay has no power."},
+ {t:"Common ground",x:"A wire runs from battery − to a GND pin on the ESP8266.",y:"Why: a voltage is always measured against a zero point. This wire gives the 12 V side and the 3.3 V side the same zero, so the sensor readings make sense. Do it only after checking that PV− and BAT− are joined inside the controller."},
+ {t:"Both INA219 boards",x:"The two INA219 boards share four wires: 3V3, GND, SDA to D2 and SCL to D1. Board #1 has address 0x40, board #2 has its A0 pads bridged for 0x41.",y:"Why: I2C lets several sensors share two signal wires, as long as each has its own address. The ESP8266 asks 0x40 for panel power and 0x41 for battery voltage."},
+ {t:"Temperature probes",x:"Two DS18B20 probes share one data wire into D5, plus 3V3 and GND, with a 4.7 kΩ resistor from the data wire to 3V3. One probe is taped to the battery, one stays in the enclosure.",y:"Why: batteries hold less energy in the cold and must not charge below about 0 °C, so the battery model needs its temperature. The enclosure probe checks the Pi stays above 0 °C outdoors."},
+ {t:"Light sensor",x:"The LDR and a 10 kΩ resistor make a divider: 3V3, LDR, the middle point to A0, then 10 kΩ to GND.",y:"Why: the forecast counts 'direct sun' readings, as in Zubov et al. (2024). Comparing light with panel output also shows snow: bright light but no power."},
+ {t:"Relay control",x:"Relay VCC goes to VIN (5 V from the USB cable), relay GND to GND, and relay IN to D6.",y:"Why: this is how a decision becomes action. The Pi tells the ESP8266, the ESP8266 sets D6 high or low, and the relay switches the lamp."},
+ {t:"Battery voltage tap",x:"From the battery side of F2, a thin wire runs through fuse F4 (1 A) to INA219 #2. Its IN+ and IN− are joined.",y:"Why: battery voltage tells the controller roughly how full the battery is. Joining IN+ and IN− means no current flows through the board, it only measures voltage."},
+ {t:"Solar panel, last power wire",x:"Panel + goes through fuse F1 (10 A) into INA219 #1, then on to the controller's PV+. Panel − goes to PV−. Now the panel is uncovered.",y:"Why last: everything that could be hurt by a short is now protected. INA219 #1 sits in this wire so every amp the panel makes is measured before the controller."},
+ {t:"Raspberry Pi",x:"A USB data cable joins the ESP8266 to the Pi. The Pi gets its own USB-C supply through the KWS-1802C meter.",y:"Why: the cable powers the ESP8266 and carries the readings, with no internet needed. The meter shows how much power the Pi itself uses, which the proposal reports."},
+ {t:"Running",x:"Everything is connected and running. Try the situations below, or move the controls yourself.",y:"Read the blue box at the top: it explains each change as it happens."}
 ];
+const ABOUT={
+ "p-panel":["Solar panel, 100 W 12 V","The only energy source. Light hitting it makes direct current, at most about 6 A and 22 V.","Why: it is the same type as the earlier Naryn prototype, and indoors it stands at a window as the proposal describes."],
+ "p-ina1":["INA219 #1 (address 0x40)","Measures the voltage and current coming from the panel. The ESP8266 multiplies them to get power in watts.","Why: the forecast is trained on how much power the panel really makes. Needs a 0.01 Ω shunt because the panel gives up to 6 A."],
+ "p-ina2":["INA219 #2 (address 0x41)","Measures only the battery voltage. No current passes through it.","Why: requirement 1 asks for battery voltage, and the ESP8266's single analog pin is already used by the light sensor."],
+ "p-ctl":["Charge controller","Lowers the panel voltage to a safe charging level, stops charging when the battery is full and cuts the lamp if the battery runs too low.","Why: you cannot connect a panel straight to a battery. Its fixed rules are also the 'current practice' your project improves on."],
+ "p-bat":["Battery, 12 V","Stores energy from the sunny hours for the evening and night.","Why: the whole project is about deciding when to charge and when to use this battery, especially in the cold."],
+ "p-relay":["Relay","An electrical switch that a small 3.3 V signal can open and close, while the lamp's 12 V current flows through its contacts.","Why: it turns the Pi's decisions into action. Wired as normally open, it goes off by itself if the control signal disappears."],
+ "p-lamp":["12 V lamp (the load)","Uses about 10 W when on. It plays the part of the lights or heater in a remote building.","Why: the controller needs something to supply and, when energy is short, to switch off (load shedding)."],
+ "p-esp":["ESP8266 (NodeMCU board)","A small microcontroller. Every minute it reads all the sensors, sends one line to the Pi and sets the relay as the Pi asks.","Why: it handles the electrical side close to the sensors, and if the Pi stops, it can put the relay in the safe state."],
+ "p-ds":["Two DS18B20 temperature probes","Waterproof digital thermometers that share one data wire. One is on the battery, one inside the enclosure.","Why: battery capacity drops in the cold and charging below about 0 °C damages it. The Pi is only rated above 0 °C, so the box is watched too."],
+ "p-ldr":["Light sensor (LDR + 10 kΩ)","A resistor whose value falls in bright light, turned into a 0 to 1023 reading on A0.","Why: the forecast uses light readings, and bright light with no panel power means snow on the panel."],
+ "p-pi":["Raspberry Pi 4B","The brain. It saves every reading in SQLite, forecasts the next 24 hours, decides every hour and checks each decision with the safety layer, all offline.","Why: the proposal needs everything to run without internet on low-cost hardware."],
+ "p-meter":["KWS-1802C USB-C meter","Shows the voltage and current going into the Pi.","Why: the proposal reports how much power the controller itself uses (RQ4)."],
+ "p-psu":["USB-C power supply","The Pi's own 5.1 V 3 A supply, from the mains for the indoor stage.","Why: indoors the Pi does not take power from the battery, so its use does not mix with the lamp's."]
+};
 const LAST=STEPS.length-1;
 let step=0;
 const $=id=>document.getElementById(id);
-const S={sun:.6,lamp:true,usb:true,soc:.6,tBat:22,tEnc:21,min:600,log:[]};
+const S={sun:.6,lamp:true,usb:true,snow:false,soc:.6,cut:false,tBat:22,tEnc:21,min:600,log:[],day:false,sc:null,reason:''};
+const f=(v,d)=>Math.abs(v).toFixed(d);
+const hhmm=()=>{const t=((S.min%1440)+1440)%1440;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
 
-// moving-dot overlays for power wires
 document.querySelectorAll('#wires [data-flow]').forEach(p=>{
-  const o=p.cloneNode();o.removeAttribute('style');o.setAttribute('class','flowdots');o.dataset.flow=p.dataset.flow;o.dataset.s=p.dataset.s;
-  p.after(o);
+  const o=p.cloneNode();o.removeAttribute('style');o.setAttribute('class','flowdots');o.dataset.flow=p.dataset.flow;o.dataset.s=p.dataset.s;p.after(o);
 });
-// step dots
 STEPS.forEach((_,i)=>{const d=document.createElement('i');d.title='Step '+i;d.onclick=()=>go(i);$('dotsRow').append(d)});
+
+document.querySelectorAll('.part').forEach(p=>p.addEventListener('click',()=>{
+  const a=ABOUT[p.id];if(!a)return;
+  document.querySelectorAll('.part').forEach(q=>q.classList.toggle('sel',q===p));
+  $('aboutTitle').textContent=a[0];$('aboutWhat').textContent=a[1];$('aboutWhy').textContent=a[2];
+}));
 
 function go(n){
   step=Math.max(0,Math.min(LAST,n));
   document.querySelectorAll('svg [data-s]').forEach(el=>{
-    const s=+el.dataset.s;
-    el.classList.toggle('off',s>step);
+    const s=+el.dataset.s;el.classList.toggle('off',s>step);
     if(el.classList.contains('w'))el.classList.toggle('now',s===step);
   });
-  document.querySelectorAll('.part').forEach(p=>p.classList.toggle('hl',STEPS[step].hl.includes(p.id)));
+  document.querySelectorAll('.part').forEach(p=>p.classList.toggle('hl',step<LAST&&(STEP_HL[step]||[]).includes(p.id)));
   $('stepNo').textContent=`Step ${step} of ${LAST}`;
-  $('stepTitle').textContent=STEPS[step].t;
-  $('stepText').textContent=STEPS[step].x;
+  $('stepTitle').textContent=STEPS[step].t;$('stepText').textContent=STEPS[step].x;$('stepWhy').textContent=STEPS[step].y;
   [...$('dotsRow').children].forEach((d,i)=>{d.className=i<step?'done':i===step?'cur':''});
-  $('prev').disabled=step===0;
-  $('next').disabled=step===LAST;
-  $('skip').style.display=step===LAST?'none':'';
-  $('controls').classList.toggle('locked',step!==LAST);
-  $('ctlNote').textContent=step===LAST?'Changes show up within a second.':'Finish the steps, or press Skip, to switch the testbed on.';
-  if(step!==LAST){S.log=[]}
+  $('prev').disabled=step===0;$('next').disabled=step===LAST;$('skip').style.display=step===LAST?'none':'';
+  const live=step===LAST;
+  $('controls').classList.toggle('locked',!live||S.day);
+  $('scenCard').classList.toggle('locked',!live);
+  $('nowCard').classList.toggle('hide',!live);
+  $('ctlNote').textContent=!live?'Finish the steps, or press Skip, to switch the testbed on.':S.day?'The day is playing, so the Pi controls the lamp. Pick any situation to stop it.':'Changes show up within a second.';
+  if(!live){S.log=[];stopDay()}
   draw(model());
 }
-$('prev').onclick=()=>go(step-1);
-$('next').onclick=()=>go(step+1);
-$('skip').onclick=()=>go(LAST);
+const STEP_HL=[[],["p-bat","p-ctl"],["p-ctl","p-relay","p-lamp"],["p-bat","p-esp"],["p-ina1","p-ina2","p-esp"],["p-ds","p-esp"],["p-ldr","p-esp"],["p-relay","p-esp"],["p-ina2","p-bat"],["p-panel","p-ina1","p-ctl"],["p-esp","p-pi","p-meter","p-psu"]];
+$('prev').onclick=()=>go(step-1);$('next').onclick=()=>go(step+1);$('skip').onclick=()=>go(LAST);
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')go(step+1);if(e.key==='ArrowLeft')go(step-1)});
-$('sun').oninput=e=>{S.sun=e.target.value/100;$('sunVal').textContent=e.target.value+' %';draw(model())};
-$('lamp').onchange=e=>{S.lamp=e.target.checked;draw(model())};
-$('usb').onchange=e=>{S.usb=e.target.checked;draw(model())};
+
+function syncInputs(){
+  $('sun').value=Math.round(S.sun*100);$('sunVal').textContent=Math.round(S.sun*100)+' %';
+  $('lamp').checked=S.lamp;$('usb').checked=S.usb;$('snowBox').checked=S.snow;
+  document.querySelectorAll('.scen button').forEach(b=>b.classList.toggle('on',b.dataset.sc===S.sc));
+}
+function manual(){S.sc=null;stopDay();syncInputs();draw(model())}
+$('sun').oninput=e=>{S.sun=e.target.value/100;manual()};
+$('lamp').onchange=e=>{S.lamp=e.target.checked;manual()};
+$('usb').onchange=e=>{S.usb=e.target.checked;manual()};
+$('snowBox').onchange=e=>{S.snow=e.target.checked;manual()};
+
+const SC={
+ sunny:{sun:.9,lamp:false,usb:true,snow:false,soc:.55},
+ cloudy:{sun:.22,lamp:true,usb:true,snow:false,soc:.55},
+ night:{sun:0,lamp:true,usb:true,snow:false,soc:.6},
+ snow:{sun:.85,lamp:true,usb:true,snow:true,soc:.5},
+ low:{sun:0,lamp:true,usb:true,snow:false,soc:.16},
+ usb:{sun:.5,lamp:true,usb:false,snow:false,soc:.6}
+};
+document.querySelectorAll('.scen button').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.sc;
+  if(k==='day'){startDay();return}
+  stopDay();Object.assign(S,SC[k]);S.sc=k;S.cut=S.soc<0.15;S.min=k==='night'||k==='low'?20*60:k==='sunny'?12*60:11*60;S.log=[];
+  syncInputs();draw(model());
+});
+function startDay(){S.day=true;S.sc='day';S.min=6*60;S.soc=.33;S.snow=false;S.usb=true;S.cut=false;S.log=[];dayStep();syncInputs();go(LAST)}
+function stopDay(){if(S.day){S.day=false;$('controls').classList.toggle('locked',step!==LAST);$('ctlNote').textContent=step===LAST?'Changes show up within a second.':''}}
+function daySun(h){return Math.max(0,Math.sin(Math.PI*(h-8)/9))*0.2}
+function dayStep(){
+  const h=S.min/60%24;
+  S.sun=daySun(h);
+  const want=(h>=17&&h<23)||(h>=6.5&&h<8);
+  const pct=Math.round(S.soc*100);
+  if(!want){S.lamp=false;S.reason=h>=23||h<6.5?`It is ${hhmm()} and everyone is asleep, so the lamp is not needed. The Pi keeps it off and the battery rests.`:`It is daytime, so the lamp is not needed. The Pi keeps it off and lets the sun fill the battery for the evening.`}
+  else if(S.soc>0.35){S.lamp=true;S.reason=`People need light now. The battery is at ${pct} %, above the 35 % reserve kept for the night, so the Pi switches the lamp on.`}
+  else{S.lamp=false;S.reason=`People want light, but the battery is down to ${pct} %, below the 35 % reserve. The Pi sheds the lamp now so the battery is not emptied before morning.`}
+}
 
 function model(){
   const live=step===LAST;
-  const rest=11.9+0.95*S.soc;
   const espOn=live&&S.usb;
   const relay=espOn&&S.lamp;
-  const loadOn=relay&&rest>11.6;
+  const loadOn=relay&&!S.cut;
+  const rest=11.85+0.95*S.soc;
   const iload=loadOn?rest/14.4:0;
-  let ipv=live?6.0*S.sun:0;
-  if(S.soc>=0.995)ipv=Math.min(ipv,iload);
+  let ipv=live?6.0*S.sun*(S.snow?0.03:1):0,full=false;
+  if(S.soc>=0.995&&ipv>iload){ipv=iload;full=S.sun>0.02}
   const inet=0.97*ipv-iload;
   const vbat=rest+(inet>0?0.06*inet:0.08*inet);
-  const vpv=!live?0:ipv>0.05?vbat+0.35:(S.sun>0.02?19.5+2.5*S.sun:0);
+  const vpv=!live?0:ipv>0.05?vbat+0.35:(S.sun>0.02?(S.snow?17+2*S.sun:19.5+2.5*S.sun):0);
   const light=Math.round(15+990*S.sun);
-  return {live,rest,espOn,relay,loadOn,iload,ipv,inet,vbat,vpv,light};
+  return {live,rest,espOn,relay,loadOn,iload,ipv,inet,vbat,vpv,light,full};
 }
-const f=(v,d)=>v.toFixed(d);
-function hhmm(){const h=Math.floor(S.min/60)%24,m=S.min%60;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')}
+
+function story(m){
+  const P=[];
+  if(S.sun<0.02)P.push("It is dark, so the panel makes no electricity. Anything switched on now runs from the battery.");
+  else if(S.snow)P.push(`The light sensor reads ${m.light}, which means bright light, yet the panel gives only ${f(m.ipv,2)} A. Snow is covering it. Your forecast notices this mismatch and raises the snow flag, so it stops counting on solar power.`);
+  else P.push(`The panel gets ${Math.round(S.sun*100)} % of full sun and makes ${f(m.vpv*m.ipv,0)} W. INA219 #1 measures it on the way to the controller.`);
+  if(m.full)P.push("The battery is full, so the controller stops charging. Extra sunlight is wasted, which is one of the things your evaluation counts.");
+  else if(m.inet>0.05)P.push(m.loadOn?`The panel makes more than the lamp needs. The controller sends the extra ${f(m.inet,1)} A into the battery, so it is charging.`:`The lamp is off, so the controller sends all ${f(m.inet,1)} A into the battery. It is charging.`);
+  else if(m.inet<-0.05)P.push(S.sun<0.02?`The battery alone powers the lamp, giving ${f(m.inet,1)} A. Its charge is going down.`:`The panel cannot cover the lamp, so the battery adds the missing ${f(m.inet,1)} A. It is discharging.`);
+  else P.push("No current goes in or out of the battery.");
+  if(!m.espOn)P.push("The USB cable is out, so the ESP8266 has lost power. Its D6 pin drops to zero, the relay springs open and the lamp goes off. This is the safe state from the proposal: if the Pi link is lost, the load never stays in an unknown state.");
+  else if(S.cut&&S.lamp)P.push("The battery is almost empty, so the charge controller's own low-voltage cut-off has switched the lamp off to protect it. This is the old fixed-rule behaviour: people lose light suddenly. Your predictive controller is meant to see this coming and plan earlier.");
+  else if(m.loadOn)P.push("The Pi has asked for the lamp. The ESP8266 sets D6 high, the relay closes and the lamp lights.");
+  else P.push("The Pi has asked for the lamp off, so D6 stays low and the relay stays open.");
+  if(m.espOn)P.push(`Each ${S.day?'tick':'minute'} the ESP8266 reads every sensor (they flash green) and sends one line along the USB cable (the green dot). The Pi saves it as a new row in its database.`);
+  else P.push("No readings reach the Pi, so the logger records a gap instead of a row.");
+  let html=P.map(t=>`<p>${t}</p>`).join('');
+  if(S.day)html=`<p class="decision"><b>Pi's decision.</b> ${S.reason}</p>`+html+`<p class="mute" style="font-size:14px">In this demo the Pi follows a simple reserve rule. Your real controller will plan the next 24 hours from the solar forecast and the battery model.</p>`;
+  return html;
+}
+
+function setTag(id,text,show){
+  const g=$(id);g.classList.toggle('show',!!show);if(!show)return;
+  const t=g.querySelector('text');t.textContent=text;
+  const b=t.getBBox();const r=g.querySelector('rect');
+  r.setAttribute('x',b.x-7);r.setAttribute('y',b.y-4);r.setAttribute('width',b.width+14);r.setAttribute('height',b.height+8);
+}
 
 function draw(m){
-  // flows
   const dur=a=>Math.max(.5,2.6-a*.35)+'s';
   document.querySelectorAll('.flowdots').forEach(o=>{
-    let on=false,rev=false,a=0;
-    const k=o.dataset.flow;
+    let on=false,rev=false,a=0;const k=o.dataset.flow;
     if(k==='pv'||k==='pvret'){on=m.ipv>0.05;a=m.ipv;rev=k==='pvret'}
     else if(k==='batp'||k==='batn'){on=Math.abs(m.inet)>0.05;a=Math.abs(m.inet);rev=(m.inet<0)!==(k==='batn')}
     else if(k==='load'){on=m.loadOn;a=m.iload*2}
     o.classList.toggle('go',on);o.classList.toggle('rev',rev);o.style.setProperty('--dur',dur(a));
   });
-  // panel
   $('panelCover').style.display=step>=9?'none':'';
+  $('snow').style.display=m.live&&S.snow?'':'none';
   $('panelSun').setAttribute('opacity',m.live?(0.08+0.5*S.sun):0);
   $('panelSub').textContent=step<9?'covered':m.live?`sun ${Math.round(S.sun*100)} %`:'uncovered';
-  // controller screen
+  $('sky').style.display=m.live?'':'none';
+  $('sunIcon').style.display=S.sun>0.02?'':'none';$('moonIcon').style.display=S.sun>0.02?'none':'';
+  $('sunIcon').style.opacity=0.35+0.65*S.sun;
+  $('clockTxt').textContent=hhmm();$('nowClock').textContent=hhmm();
   if(step<1){$('lcd1').textContent='OFF';$('lcd2').textContent=''}
-  else if(!m.live){$('lcd1').textContent=`BAT ${f(m.rest,1)} V`;$('lcd2').textContent='LOAD OFF'}
-  else{$('lcd1').textContent=m.ipv>0.05?`CHG ${f(m.ipv,1)} A`:`BAT ${f(m.vbat,1)} V`;$('lcd2').textContent=m.loadOn?'LOAD ON':'LOAD OFF'}
-  // relay + lamp
+  else if(!m.live){$('lcd1').textContent=`BAT ${m.rest.toFixed(1)} V`;$('lcd2').textContent='LOAD OFF'}
+  else{$('lcd1').textContent=m.full?'FULL':m.ipv>0.05?`CHG ${m.ipv.toFixed(1)} A`:`BAT ${m.vbat.toFixed(1)} V`;$('lcd2').textContent=S.cut&&S.lamp&&m.relay?'LOW BAT CUT':m.loadOn?'LOAD ON':'LOAD OFF'}
   $('lever').setAttribute('x2',m.relay?748:744);$('lever').setAttribute('y2',m.relay?78:66);
-  $('lampGlow').setAttribute('opacity',m.loadOn?.45:0);
-  $('lampBulb').style.fill=m.loadOn?'var(--sun)':'';
-  // battery
+  $('lampGlow').setAttribute('opacity',m.loadOn?.45:0);$('lampBulb').style.fill=m.loadOn?'var(--sun)':'';
   const pct=Math.round(S.soc*100);
-  $('batTxt').textContent=`charge ${pct} %`+(m.live?(m.inet>0.05?', charging':m.inet<-0.05?', discharging':''):'');
+  $('batTxt').textContent=`charge ${pct} %`;
   $('batBar').setAttribute('width',Math.max(2,118*S.soc));
-  // esp + pi
+  $('batBar').style.fill=S.soc<0.25?'var(--pos)':'var(--ow)';
+  setTag('tagPv',m.ipv>0.05?`${f(m.ipv,1)} A · ${f(m.vpv*m.ipv,0)} W`:'0 W',m.live);
+  setTag('tagBat',m.full?'full':m.inet>0.05?`charging +${f(m.inet,1)} A`:m.inet<-0.05?`discharging ${f(m.inet,1)} A`:'resting',m.live);
+  setTag('tagLamp',m.loadOn?`on · ${f(m.iload,2)} A`:'off',m.live);
   $('espLed').style.fill=m.espOn?'var(--ow)':'none';
-  $('meterTxt').textContent=m.live?`5.10 V  ${f(0.55+0.15*Math.random(),2)} A`:'--';
-  // readings
+  $('meterTxt').textContent=m.live?`5.10 V  ${(0.55+0.15*Math.random()).toFixed(2)} A`:'--';
   if(m.espOn){
-    $('rPv').textContent=`${f(m.vpv,2)} V, ${f(m.ipv,2)} A, ${f(m.vpv*m.ipv,1)} W`;
-    $('rBat').textContent=`${f(m.vbat,2)} V`;
-    $('rLight').textContent=m.light;
-    $('rTemp').textContent=`battery ${f(S.tBat,1)} °C, box ${f(S.tEnc,1)} °C`;
-    $('rRelay').textContent=m.relay?'relay closed, lamp on':'relay open, lamp off';
+    $('rPv').textContent=`${m.vpv.toFixed(2)} V, ${m.ipv.toFixed(2)} A, ${(m.vpv*m.ipv).toFixed(1)} W`;
+    $('rBat').textContent=`${m.vbat.toFixed(2)} V`;$('rLight').textContent=m.light;
+    $('rTemp').textContent=`battery ${S.tBat.toFixed(1)} °C, box ${S.tEnc.toFixed(1)} °C`;
+    $('rRelay').textContent=m.loadOn?'relay closed, lamp on':S.cut&&S.lamp?'relay closed, but controller cut the lamp':'relay open, lamp off';
   }else{
-    ['rPv','rBat','rLight','rTemp'].forEach(id=>$(id).textContent=m.live?'no data (ESP8266 has no power)':'--');
+    ['rPv','rBat','rLight','rTemp'].forEach(id=>$(id).textContent=m.live?'no data, ESP8266 has no power':'--');
     $('rRelay').textContent=m.live?'relay open, lamp off (safe state)':'--';
   }
-  $('rCtl').textContent=!m.live?(step>=1?'on, waiting':'--'):m.ipv>0.05?`charging, ${f(m.inet,2)} A into battery`:m.inet<-0.05?'battery feeding the lamp':'idle';
-  // log
-  $('log').textContent=step!==LAST?'Waiting for the wiring to be finished.':'time  pv_V  pv_A  bat_V light t_bat t_box relay\n'+S.log.join('\n');
+  if(m.live)$('story').innerHTML=story(m);
+  $('log').innerHTML=step!==LAST?'Waiting for the wiring to be finished.':'time  pv_V  pv_A  bat_V light t_bat t_box relay\n'+S.log.map((l,i)=>i===S.log.length-1?`<span class="new">${l}</span>`:l).join('\n');
+  $('logNote').textContent=S.day?'While the day plays, each tick is 10 minutes, so the log shows one row in ten. The real logger saves every minute.':'One second here is one minute on the testbed, the rate the logger saves rows.';
+}
+
+function pulse(){
+  ['p-ina1','p-ina2','p-ds','p-ldr'].forEach(id=>{const p=$(id);p.classList.add('ping');setTimeout(()=>p.classList.remove('ping'),450)});
+  const d=$('usbDot');d.classList.remove('go');void d.getBBox();d.classList.add('go');
 }
 
 setInterval(()=>{
   if(step!==LAST)return;
+  const k=S.day?10:1;
   const m=model();
-  S.soc=Math.min(1,Math.max(0.05,S.soc+m.inet/60/20));
-  S.tBat+=((22+0.5*Math.abs(m.inet))-S.tBat)*0.08;
+  S.soc=Math.min(1,Math.max(0.03,S.soc+m.inet*k/60/20));
+  if(S.soc<0.15)S.cut=true;else if(S.soc>0.25)S.cut=false;
+  S.tBat+=((22+0.5*Math.abs(m.inet))-S.tBat)*0.08*k/ (k>1?3:1);
   S.tEnc+=((20.5+3*S.sun)-S.tEnc)*0.05;
-  S.min++;
-  const line=m.espOn
-    ?`${hhmm()} ${f(m.vpv,2).padStart(5)} ${f(m.ipv,2).padStart(5)} ${f(m.vbat,2).padStart(5)} ${String(m.light).padStart(5)} ${f(S.tBat,1).padStart(5)} ${f(S.tEnc,1).padStart(5)} ${m.relay?'  1':'  0'}`
-    :`${hhmm()}  no data on /dev/ttyUSB0, row skipped`;
-  S.log.push(line);if(S.log.length>8)S.log.shift();
-  draw(model());
+  S.min+=k;
+  if(S.day&&S.min>=30*60){S.min=6*60}
+  if(S.day)dayStep();
+  const m2=model();
+  const line=m2.espOn?`${hhmm()} ${m2.vpv.toFixed(2).padStart(5)} ${m2.ipv.toFixed(2).padStart(5)} ${m2.vbat.toFixed(2).padStart(5)} ${String(m2.light).padStart(5)} ${S.tBat.toFixed(1).padStart(5)} ${S.tEnc.toFixed(1).padStart(5)} ${m2.relay?'  1':'  0'}`:`${hhmm()}  no data on /dev/ttyUSB0, gap recorded`;
+  S.log.push(line);if(S.log.length>7)S.log.shift();
+  if(m2.espOn)pulse();
+  draw(m2);
 },1000);
 
-go(0);
+syncInputs();go(0);
 </script>
 </body>
 </html>
