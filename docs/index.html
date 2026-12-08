@@ -92,7 +92,7 @@ svg text{font-family:Barlow,sans-serif;fill:currentColor}
 
   <div class="app">
     <div class="board">
-      <svg viewBox="0 -32 1000 772" role="img" aria-label="Wiring board for the indoor testbed. Power side on top: solar panel, fuse F1, INA219 number 1, charge controller, fuse F3, relay and 12 volt lamp, with the battery below the controller through fuse F2. Signal side below: ESP8266 in the middle, wired to both INA219 boards, two DS18B20 temperature probes, a light sensor and the relay, and connected by USB to the Raspberry Pi, which is powered through the KWS-1802C meter.">
+      <svg viewBox="0 -32 1000 772" role="img" aria-label="Wiring board for the indoor testbed. Power side on top: solar panel, fuse F1, INA219 number 1, charge controller, fuse F3, relay and 12 volt lamp, with the battery below the controller through fuse F2. Signal side below: ESP8266 number 1 in the middle, wired to both INA219 boards, two DS18B20 temperature probes and a light sensor. ESP8266 number 2 on the right drives the 3 volt relay. Both boards connect by USB to the Raspberry Pi, which has its own USB-C supply.">
         <defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="currentColor" stroke-width="2" opacity=".35"/></pattern></defs>
 
         <!-- ===== WIRES (data-s = step that adds them) ===== -->
@@ -128,9 +128,11 @@ svg text{font-family:Barlow,sans-serif;fill:currentColor}
           <path class="w" data-s="6" style="stroke:var(--ana)" d="M530 620 V570"/>
           <path class="w" data-s="6" style="stroke:currentColor" d="M560 620 V570"/>
           <!-- step 7: relay control -->
-          <path class="w" data-s="7" style="stroke:var(--pos)" d="M695 30 V-22 H990 V495 H600"/>
-          <path class="w" data-s="7" style="stroke:var(--ctl)" d="M725 30 V-12 H980 V470 H600"/>
+          <path class="w" data-s="7" style="stroke:var(--v33)" d="M695 30 V-22 H990 V325 H940"/>
+          <path class="w" data-s="7" style="stroke:var(--ctl)" d="M725 30 V-12 H980 V350 H940"/>
           <path class="w" data-s="7" style="stroke:currentColor" d="M755 30 V-2 H970 V240"/>
+          <path class="w" data-s="7" style="stroke:currentColor" d="M940 375 H970"/>
+          <circle class="jdot" data-s="7" cx="970" cy="375" r="5" fill="currentColor"/>
           <!-- step 8: battery voltage tap -->
           <path class="w" data-s="8" style="stroke:var(--pos)" d="M450 240 H350"/>
           <circle class="jdot" data-s="8" cx="450" cy="240" r="5" style="fill:var(--pos)"/>
@@ -140,8 +142,8 @@ svg text{font-family:Barlow,sans-serif;fill:currentColor}
           <path class="w pw" data-s="9" data-flow="pvret" style="stroke:currentColor" d="M150 45 H400"/>
           <!-- step 10: Pi -->
           <path class="w" data-s="10" style="stroke:var(--usb)" d="M600 540 H700"/>
-          <path class="w" data-s="10" style="stroke:var(--usb)" d="M810 590 V620"/>
-          <path class="w" data-s="10" style="stroke:var(--usb)" d="M810 656 V690"/>
+          <path class="w" data-s="10" style="stroke:var(--usb)" d="M835 400 V500"/>
+          <path class="w" data-s="10" style="stroke:var(--usb)" d="M810 590 V690"/>
         </g>
 
         <!-- fuses (go in with their step) -->
@@ -151,6 +153,7 @@ svg text{font-family:Barlow,sans-serif;fill:currentColor}
         <g data-s="8"><rect x="384" y="230" width="34" height="20" rx="4" class="box"/><text class="pin" x="401" y="244" text-anchor="middle">F4</text><text class="sub" x="401" y="224" text-anchor="middle">1 A</text></g>
         <text class="sub" data-s="3" x="745" y="232" text-anchor="middle">common ground (battery −)</text>
         <text class="sub" data-s="10" x="650" y="532" text-anchor="middle">USB data</text>
+        <text class="sub" data-s="10" x="842" y="455">USB data</text>
 
         <!-- ===== PARTS ===== -->
         <g class="part" id="p-panel"><title>Solar panel, 100 W 12 V. About 22 V open circuit, about 6 A short circuit.</title>
@@ -189,10 +192,10 @@ svg text{font-family:Barlow,sans-serif;fill:currentColor}
           <text class="pin" x="450" y="158" text-anchor="middle">BAT+</text><text class="pin" x="520" y="158" text-anchor="middle">BAT−</text><text class="pin" x="580" y="158" text-anchor="middle">LOAD−</text>
         </g>
 
-        <g class="part" id="p-relay"><title>Relay module, 1 channel. Must switch from a 3.3 V signal. NO = lamp off when unpowered.</title>
+        <g class="part" id="p-relay"><title>3 V relay module (SRD-03VDC coil), high-level trigger, powered from the 3V3 pin of ESP8266 #2. NO = lamp off when unpowered.</title>
           <rect class="box" x="670" y="30" width="110" height="60" rx="6"/>
           <text class="pin" x="695" y="42" text-anchor="middle">VCC</text><text class="pin" x="725" y="42" text-anchor="middle">IN</text><text class="pin" x="755" y="42" text-anchor="middle">GND</text>
-          <text class="ttl" x="725" y="60" text-anchor="middle">Relay</text>
+          <text class="ttl" x="725" y="60" text-anchor="middle">Relay 3 V</text>
           <circle cx="702" cy="78" r="3" fill="currentColor"/><circle cx="748" cy="78" r="3" fill="currentColor"/>
           <line id="lever" x1="702" y1="78" x2="744" y2="66" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
           <text class="pin" x="666" y="68" text-anchor="end">COM</text><text class="pin" x="784" y="68">NO</text>
@@ -214,11 +217,11 @@ svg text{font-family:Barlow,sans-serif;fill:currentColor}
           <rect id="batBar" x="441" y="321" width="71" height="8" rx="2" style="fill:var(--ow)"/>
         </g>
 
-        <g class="part" id="p-esp"><title>ESP8266 on a NodeMCU board. Reads all sensors every minute and sends them to the Pi over USB.</title>
+        <g class="part" id="p-esp"><title>ESP8266 #1 on a NodeMCU board. Reads all sensors every minute and sends them to the Pi over USB.</title>
           <rect class="box" x="380" y="420" width="220" height="150" rx="8"/>
           <text class="pin" x="386" y="444">D1 SCL</text><text class="pin" x="386" y="464">D2 SDA</text><text class="pin" x="386" y="484">GND</text><text class="pin" x="386" y="504">3V3</text>
-          <text class="pin" x="594" y="449" text-anchor="end">GND</text><text class="pin" x="594" y="474" text-anchor="end">D6</text><text class="pin" x="594" y="499" text-anchor="end">VIN 5 V</text><text class="pin" x="594" y="544" text-anchor="end">USB</text>
-          <text class="ttl" x="490" y="525" text-anchor="middle">ESP8266</text><text class="sub" x="490" y="540" text-anchor="middle">reads sensors, drives relay</text>
+          <text class="pin" x="594" y="449" text-anchor="end">GND</text><text class="pin" x="594" y="544" text-anchor="end">USB</text>
+          <text class="ttl" x="490" y="525" text-anchor="middle">ESP8266 #1</text><text class="sub" x="490" y="540" text-anchor="middle">reads the sensors</text>
           <circle id="espLed" cx="490" cy="500" r="5" fill="none" stroke="currentColor" stroke-width="1"/>
           <text class="pin" x="400" y="564" text-anchor="middle">3V3</text><text class="pin" x="430" y="564" text-anchor="middle">D5</text><text class="pin" x="460" y="564" text-anchor="middle">GND</text>
           <text class="pin" x="500" y="564" text-anchor="middle">3V3</text><text class="pin" x="530" y="564" text-anchor="middle">A0</text><text class="pin" x="560" y="564" text-anchor="middle">GND</text>
@@ -236,15 +239,18 @@ svg text{font-family:Barlow,sans-serif;fill:currentColor}
           <text class="ttl" x="540" y="654" text-anchor="middle">Light sensor</text><text class="sub" x="540" y="670" text-anchor="middle">LDR + 10 kΩ</text>
         </g>
 
-        <g class="part" id="p-pi"><title>Raspberry Pi 4B / 400. Reads /dev/ttyUSB0, saves to SQLite, runs the forecast and dispatch.</title>
+        <g class="part" id="p-pi"><title>Raspberry Pi 4B / 400. Reads the sensor board on /dev/ttyUSB0, sends relay commands to /dev/ttyUSB1, saves to SQLite, runs the forecast and dispatch.</title>
           <rect class="box" x="700" y="500" width="220" height="90" rx="8"/>
-          <text class="pin" x="706" y="544">USB</text>
+          <text class="pin" x="706" y="544">USB</text><text class="pin" x="835" y="513" text-anchor="middle">USB</text>
           <text class="ttl" x="815" y="535" text-anchor="middle">Raspberry Pi 4B</text><text class="sub" x="815" y="551" text-anchor="middle">logger, SQLite, forecast</text>
           <text class="pin" x="810" y="584" text-anchor="middle">USB-C power</text>
         </g>
-        <g class="part" id="p-meter"><title>KWS-1802C USB-C meter, measures the Pi's own power use.</title>
-          <rect class="box" x="730" y="620" width="160" height="36" rx="6"/>
-          <text class="ttl" x="810" y="636" text-anchor="middle">KWS-1802C meter</text><text class="sub" id="meterTxt" x="810" y="650" text-anchor="middle">--</text>
+        <g class="part" id="p-esp2"><title>ESP8266 #2 on a NodeMCU board. Only drives the relay, on commands from the Pi over USB.</title>
+          <rect class="box" x="730" y="300" width="210" height="100" rx="8"/>
+          <text class="pin" x="934" y="329" text-anchor="end">3V3</text><text class="pin" x="934" y="354" text-anchor="end">D6</text><text class="pin" x="934" y="379" text-anchor="end">GND</text>
+          <text class="ttl" x="810" y="340" text-anchor="middle">ESP8266 #2</text><text class="sub" x="810" y="356" text-anchor="middle">drives the relay</text>
+          <circle id="espLed2" cx="810" cy="372" r="5" fill="none" stroke="currentColor" stroke-width="1"/>
+          <text class="pin" x="835" y="395" text-anchor="middle">USB</text>
         </g>
         <g class="part" id="p-psu"><title>Official 5.1 V 3 A USB-C supply, plugged into the mains for the indoor stage.</title>
           <rect class="box" x="730" y="690" width="160" height="36" rx="6"/>
@@ -265,7 +271,7 @@ svg text{font-family:Barlow,sans-serif;fill:currentColor}
       </svg>
 
       <div class="legend">
-        <span><i class="sw" style="background:var(--pos)"></i>+12 V / +5 V</span>
+        <span><i class="sw" style="background:var(--pos)"></i>+12 V</span>
         <span><i class="sw" style="background:var(--ink)"></i>negative, GND</span>
         <span><i class="sw" style="background:var(--v33)"></i>3.3 V</span>
         <span><i class="sw" style="background:var(--sda)"></i>SDA</span>
@@ -306,7 +312,7 @@ svg text{font-family:Barlow,sans-serif;fill:currentColor}
           <button data-sc="night">Night, lamp on</button>
           <button data-sc="snow">Snow on the panel</button>
           <button data-sc="low">Battery almost empty</button>
-          <button data-sc="usb">USB cable pulled out</button>
+          <button data-sc="usb">USB cables pulled out</button>
           <button data-sc="day" class="wide primary" id="dayBtn">Play a cloudy winter day</button>
         </div>
       </div>
@@ -317,7 +323,7 @@ svg text{font-family:Barlow,sans-serif;fill:currentColor}
         <input type="range" id="sun" min="0" max="100" value="60">
         <label for="lamp">Pi asks for the lamp on <input type="checkbox" id="lamp" checked></label>
         <label for="snowBox">Snow on the panel <input type="checkbox" id="snowBox"></label>
-        <label for="usb">USB cable plugged in <input type="checkbox" id="usb" checked></label>
+        <label for="usb">USB cables plugged in <input type="checkbox" id="usb" checked></label>
         <p class="mute" style="font-size:14px;margin:0" id="ctlNote"></p>
       </div>
 
@@ -353,14 +359,14 @@ const STEPS=[
  {t:"All parts laid out",x:"Nothing is connected yet. The panel is covered so it makes no power while you work, and every fuse is out of its holder.",y:"Why: a solar panel in light is always live. Covering it means no wire you touch can carry current until you are ready."},
  {t:"Battery to the controller",x:"Battery + goes to the controller's BAT+ through fuse F2 (15 A), and battery − goes to BAT−. The controller screen turns on and shows the battery voltage.",y:"Why first: the controller learns the system voltage (12 V) from the battery. Connecting the panel before the battery can damage the controller."},
  {t:"Lamp circuit",x:"LOAD+ goes through fuse F3 (5 A) to the relay's COM terminal. The relay's NO terminal goes to the lamp, and the lamp's other wire returns to LOAD−.",y:"Why: the lamp stands in for a real load in a remote building. The relay sits in its wire so the Pi can switch it on and off. NO (normally open) means the lamp is off whenever the relay has no power."},
- {t:"Common ground",x:"A wire runs from battery − to a GND pin on the ESP8266.",y:"Why: a voltage is always measured against a zero point. This wire gives the 12 V side and the 3.3 V side the same zero, so the sensor readings make sense. Do it only after checking that PV− and BAT− are joined inside the controller."},
- {t:"Both INA219 boards",x:"The two INA219 boards share four wires: 3V3, GND, SDA to D2 and SCL to D1. Board #1 has address 0x40, board #2 has its A0 pads bridged for 0x41.",y:"Why: I2C lets several sensors share two signal wires, as long as each has its own address. The ESP8266 asks 0x40 for panel power and 0x41 for battery voltage."},
+ {t:"Common ground",x:"A wire runs from battery − to a GND pin on ESP8266 #1.",y:"Why: a voltage is always measured against a zero point. This wire gives the 12 V side and the 3.3 V side the same zero, so the sensor readings make sense. Do it only after checking that PV− and BAT− are joined inside the controller."},
+ {t:"Both INA219 boards",x:"The two INA219 boards share four wires: 3V3, GND, SDA to D2 and SCL to D1. Board #1 has address 0x40, board #2 has its A0 pads bridged for 0x41.",y:"Why: I2C lets several sensors share two signal wires, as long as each has its own address. ESP8266 #1 asks 0x40 for panel power and 0x41 for battery voltage."},
  {t:"Temperature probes",x:"Two DS18B20 probes share one data wire into D5, plus 3V3 and GND, with a 4.7 kΩ resistor from the data wire to 3V3. One probe is taped to the battery, one stays in the enclosure.",y:"Why: batteries hold less energy in the cold and must not charge below about 0 °C, so the battery model needs its temperature. The enclosure probe checks the Pi stays above 0 °C outdoors."},
  {t:"Light sensor",x:"The LDR and a 10 kΩ resistor make a divider: 3V3, LDR, the middle point to A0, then 10 kΩ to GND.",y:"Why: the forecast counts 'direct sun' readings, as in Zubov et al. (2024). Comparing light with panel output also shows snow: bright light but no power."},
- {t:"Relay control",x:"Relay VCC goes to VIN (5 V from the USB cable), relay GND to GND, and relay IN to D6.",y:"Why: this is how a decision becomes action. The Pi tells the ESP8266, the ESP8266 sets D6 high or low, and the relay switches the lamp."},
+ {t:"Relay control (ESP8266 #2)",x:"A second ESP8266 only drives the relay. Relay VCC goes to its 3V3 pin, relay IN to its D6, and both the relay GND and the board GND join the common ground. The relay is a 3 V module (SRD-03VDC) with a high-level trigger.",y:"Why: this is how a decision becomes action. The Pi tells ESP8266 #2, which sets D6 high or low, and the relay switches the lamp. A 3 V relay switches reliably from the 3.3 V pin, where a 5 V module may not switch on or may never fully switch off. Keeping the relay on its own board means a sensor problem can never leave the lamp in the wrong state."},
  {t:"Battery voltage tap",x:"From the battery side of F2, a thin wire runs through fuse F4 (1 A) to INA219 #2. Its IN+ and IN− are joined.",y:"Why: battery voltage tells the controller roughly how full the battery is. Joining IN+ and IN− means no current flows through the board, it only measures voltage."},
  {t:"Solar panel, last power wire",x:"Panel + goes through fuse F1 (10 A) into INA219 #1, then on to the controller's PV+. Panel − goes to PV−. Now the panel is uncovered.",y:"Why last: everything that could be hurt by a short is now protected. INA219 #1 sits in this wire so every amp the panel makes is measured before the controller."},
- {t:"Raspberry Pi",x:"A USB data cable joins the ESP8266 to the Pi. The Pi gets its own USB-C supply through the KWS-1802C meter.",y:"Why: the cable powers the ESP8266 and carries the readings, with no internet needed. The meter shows how much power the Pi itself uses, which the proposal reports."},
+ {t:"Raspberry Pi",x:"Two USB data cables join the ESP8266 boards to the Pi: #1 sends the readings, #2 receives the relay commands. The Pi gets its own USB-C supply.",y:"Why: the cables power both boards and carry the data, with no internet needed. On the Pi they appear as two serial ports."},
  {t:"Running",x:"Everything is connected and running. Try the situations below, or move the controls yourself.",y:"Read the blue box at the top: it explains each change as it happens."}
 ];
 const ABOUT={
@@ -369,13 +375,13 @@ const ABOUT={
  "p-ina2":["INA219 #2 (address 0x41)","Measures only the battery voltage. No current passes through it.","Why: requirement 1 asks for battery voltage, and the ESP8266's single analog pin is already used by the light sensor."],
  "p-ctl":["Charge controller","Lowers the panel voltage to a safe charging level, stops charging when the battery is full and cuts the lamp if the battery runs too low.","Why: you cannot connect a panel straight to a battery. Its fixed rules are also the 'current practice' your project improves on."],
  "p-bat":["Battery, 12 V","Stores energy from the sunny hours for the evening and night.","Why: the whole project is about deciding when to charge and when to use this battery, especially in the cold."],
- "p-relay":["Relay","An electrical switch that a small 3.3 V signal can open and close, while the lamp's 12 V current flows through its contacts.","Why: it turns the Pi's decisions into action. Wired as normally open, it goes off by itself if the control signal disappears."],
+ "p-relay":["3 V relay module","An electrical switch with a 3 V coil (SRD-03VDC). The 3.3 V signal from ESP8266 #2 opens and closes it, while the lamp's 12 V current flows through its contacts.","Why: a 5 V relay module may not switch reliably from a 3.3 V pin, or may stay half on. Wired as normally open, it goes off by itself if the control signal disappears."],
  "p-lamp":["12 V lamp (the load)","Uses about 10 W when on. It plays the part of the lights or heater in a remote building.","Why: the controller needs something to supply and, when energy is short, to switch off (load shedding)."],
- "p-esp":["ESP8266 (NodeMCU board)","A small microcontroller. Every minute it reads all the sensors, sends one line to the Pi and sets the relay as the Pi asks.","Why: it handles the electrical side close to the sensors, and if the Pi stops, it can put the relay in the safe state."],
+ "p-esp":["ESP8266 #1 (sensor board)","A small microcontroller. Every minute it reads all the sensors and sends one line to the Pi.","Why: it handles the sensors close to where they are. The relay is on a separate board, so a sensor problem cannot affect the lamp."],
+ "p-esp2":["ESP8266 #2 (relay board)","A second microcontroller that only receives on/off commands from the Pi over USB and drives the relay from pin D6.","Why: keeping the switching on its own board makes the safe state simple. If this board or its cable loses power, the relay opens and the lamp goes off."],
  "p-ds":["Two DS18B20 temperature probes","Waterproof digital thermometers that share one data wire. One is on the battery, one inside the enclosure.","Why: battery capacity drops in the cold and charging below about 0 °C damages it. The Pi is only rated above 0 °C, so the box is watched too."],
  "p-ldr":["Light sensor (LDR + 10 kΩ)","A resistor whose value falls in bright light, turned into a 0 to 1023 reading on A0.","Why: the forecast uses light readings, and bright light with no panel power means snow on the panel."],
- "p-pi":["Raspberry Pi 4B","The brain. It saves every reading in SQLite, forecasts the next 24 hours, decides every hour and checks each decision with the safety layer, all offline.","Why: the proposal needs everything to run without internet on low-cost hardware."],
- "p-meter":["KWS-1802C USB-C meter","Shows the voltage and current going into the Pi.","Why: the proposal reports how much power the controller itself uses (RQ4)."],
+ "p-pi":["Raspberry Pi 4B","The brain. It saves every reading from ESP8266 #1 in SQLite, forecasts the next 24 hours, decides every hour, checks each decision with the safety layer and sends the result to ESP8266 #2, all offline.","Why: the proposal needs everything to run without internet on low-cost hardware."],
  "p-psu":["USB-C power supply","The Pi's own 5.1 V 3 A supply, from the mains for the indoor stage.","Why: indoors the Pi does not take power from the battery, so its use does not mix with the lamp's."]
 };
 const LAST=STEPS.length-1;
@@ -415,7 +421,7 @@ function go(n){
   if(!live){S.log=[];stopDay()}
   draw(model());
 }
-const STEP_HL=[[],["p-bat","p-ctl"],["p-ctl","p-relay","p-lamp"],["p-bat","p-esp"],["p-ina1","p-ina2","p-esp"],["p-ds","p-esp"],["p-ldr","p-esp"],["p-relay","p-esp"],["p-ina2","p-bat"],["p-panel","p-ina1","p-ctl"],["p-esp","p-pi","p-meter","p-psu"]];
+const STEP_HL=[[],["p-bat","p-ctl"],["p-ctl","p-relay","p-lamp"],["p-bat","p-esp"],["p-ina1","p-ina2","p-esp"],["p-ds","p-esp"],["p-ldr","p-esp"],["p-relay","p-esp2"],["p-ina2","p-bat"],["p-panel","p-ina1","p-ctl"],["p-esp","p-esp2","p-pi","p-psu"]];
 $('prev').onclick=()=>go(step-1);$('next').onclick=()=>go(step+1);$('skip').onclick=()=>go(LAST);
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')go(step+1);if(e.key==='ArrowLeft')go(step-1)});
 
@@ -482,11 +488,11 @@ function story(m){
   else if(m.inet>0.05)P.push(m.loadOn?`The panel makes more than the lamp needs. The controller sends the extra ${f(m.inet,1)} A into the battery, so it is charging.`:`The lamp is off, so the controller sends all ${f(m.inet,1)} A into the battery. It is charging.`);
   else if(m.inet<-0.05)P.push(S.sun<0.02?`The battery alone powers the lamp, giving ${f(m.inet,1)} A. Its charge is going down.`:`The panel cannot cover the lamp, so the battery adds the missing ${f(m.inet,1)} A. It is discharging.`);
   else P.push("No current goes in or out of the battery.");
-  if(!m.espOn)P.push("The USB cable is out, so the ESP8266 has lost power. Its D6 pin drops to zero, the relay springs open and the lamp goes off. This is the safe state from the proposal: if the Pi link is lost, the load never stays in an unknown state.");
+  if(!m.espOn)P.push("The USB cables are out, so both ESP8266 boards lose power. The D6 pin on ESP8266 #2 drops to zero, the relay springs open and the lamp goes off. This is the safe state from the proposal: if the Pi link is lost, the load never stays in an unknown state.");
   else if(S.cut&&S.lamp)P.push("The battery is almost empty, so the charge controller's own low-voltage cut-off has switched the lamp off to protect it. This is the old fixed-rule behaviour: people lose light suddenly. Your predictive controller is meant to see this coming and plan earlier.");
-  else if(m.loadOn)P.push("The Pi has asked for the lamp. The ESP8266 sets D6 high, the relay closes and the lamp lights.");
-  else P.push("The Pi has asked for the lamp off, so D6 stays low and the relay stays open.");
-  if(m.espOn)P.push(`Each ${S.day?'tick':'minute'} the ESP8266 reads every sensor (they flash green) and sends one line along the USB cable (the green dot). The Pi saves it as a new row in its database.`);
+  else if(m.loadOn)P.push("The Pi has asked for the lamp. It sends the command to ESP8266 #2, which sets D6 high, the relay closes and the lamp lights.");
+  else P.push("The Pi has asked for the lamp off, so D6 on ESP8266 #2 stays low and the relay stays open.");
+  if(m.espOn)P.push(`Each ${S.day?'tick':'minute'} ESP8266 #1 reads every sensor (they flash green) and sends one line along its USB cable (the green dot). The Pi saves it as a new row in its database.`);
   else P.push("No readings reach the Pi, so the logger records a gap instead of a row.");
   let html=P.map(t=>`<p>${t}</p>`).join('');
   if(S.day)html=`<p class="decision"><b>Pi's decision.</b> ${S.reason}</p>`+html+`<p class="mute" style="font-size:14px">In this demo the Pi follows a simple reserve rule. Your real controller will plan the next 24 hours from the solar forecast and the battery model.</p>`;
@@ -530,14 +536,14 @@ function draw(m){
   setTag('tagBat',m.full?'full':m.inet>0.05?`charging +${f(m.inet,1)} A`:m.inet<-0.05?`discharging ${f(m.inet,1)} A`:'resting',m.live);
   setTag('tagLamp',m.loadOn?`on · ${f(m.iload,2)} A`:'off',m.live);
   $('espLed').style.fill=m.espOn?'var(--ow)':'none';
-  $('meterTxt').textContent=m.live?`5.10 V  ${(0.55+0.15*Math.random()).toFixed(2)} A`:'--';
+  $('espLed2').style.fill=m.espOn?'var(--ow)':'none';
   if(m.espOn){
     $('rPv').textContent=`${m.vpv.toFixed(2)} V, ${m.ipv.toFixed(2)} A, ${(m.vpv*m.ipv).toFixed(1)} W`;
     $('rBat').textContent=`${m.vbat.toFixed(2)} V`;$('rLight').textContent=m.light;
     $('rTemp').textContent=`battery ${S.tBat.toFixed(1)} °C, box ${S.tEnc.toFixed(1)} °C`;
     $('rRelay').textContent=m.loadOn?'relay closed, lamp on':S.cut&&S.lamp?'relay closed, but controller cut the lamp':'relay open, lamp off';
   }else{
-    ['rPv','rBat','rLight','rTemp'].forEach(id=>$(id).textContent=m.live?'no data, ESP8266 has no power':'--');
+    ['rPv','rBat','rLight','rTemp'].forEach(id=>$(id).textContent=m.live?'no data, ESP8266 #1 has no power':'--');
     $('rRelay').textContent=m.live?'relay open, lamp off (safe state)':'--';
   }
   if(m.live)$('story').innerHTML=story(m);
