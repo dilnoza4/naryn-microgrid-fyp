@@ -1,0 +1,33 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Train models",
+      "type": "shell",
+      "command": "python3 src/train_forecast.py .",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Show results and charts",
+      "type": "shell",
+      "command": "python3 src/plot_forecast_results.py .",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Build simulator replay",
+      "type": "shell",
+      "command": "python3 src/build_replay.py .",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Train, show results and build replay (all three)",
+      "dependsOrder": "sequence",
+      "dependsOn": ["Train models", "Show results and charts", "Build simulator replay"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    }
+  ]
+}

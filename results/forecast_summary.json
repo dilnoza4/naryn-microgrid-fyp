@@ -13,7 +13,7 @@
    107,
    94
   ],
-  "train_s": 43.1,
+  "train_s": 37.3,
   "size_kb": 331.4
  },
  "lightgbm_q20": {
@@ -27,7 +27,7 @@
    105,
    228
   ],
-  "train_s": 60.1,
+  "train_s": 51.9,
   "size_kb": 366.1
  },
  "q20_coverage_all": 0.789,

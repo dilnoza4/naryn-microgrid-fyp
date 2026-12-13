@@ -1,7 +1,7 @@
 dataset built in 2s: train 701,164 rows, val 100,084 rows
 ridge alpha=1000
-lightgbm {'trees': 107, 'cv_trees_per_year': [65, 80, 289, 116, 166, 107, 94], 'train_s': 43.1, 'size_kb': 331.4}
-lightgbm_q20 {'trees': 119, 'cv_trees_per_year': [94, 117, 294, 119, 271, 105, 228], 'train_s': 60.1, 'size_kb': 366.1}
+lightgbm {'trees': 107, 'cv_trees_per_year': [65, 80, 289, 116, 166, 107, 94], 'train_s': 37.3, 'size_kb': 331.4}
+lightgbm_q20 {'trees': 119, 'cv_trees_per_year': [94, 117, 294, 119, 271, 105, 228], 'train_s': 51.9, 'size_kb': 366.1}
                model         period   MAE   RMSE  nRMSE_%   bias  skill_vs_csp_%
          persistence            all 75.85 118.05    29.61  -0.11           -5.86
          persistence winter Nov-Mar 53.47  81.27    27.67  -2.94           -5.39
@@ -55,7 +55,7 @@ clearsky_persistence winter Nov-Mar 51.92  77.12    26.25   4.72            0.00
    107,
    94
   ],
-  "train_s": 43.1,
+  "train_s": 37.3,
   "size_kb": 331.4
  },
  "lightgbm_q20": {
@@ -69,7 +69,7 @@ clearsky_persistence winter Nov-Mar 51.92  77.12    26.25   4.72            0.00
    105,
    228
   ],
-  "train_s": 60.1,
+  "train_s": 51.9,
   "size_kb": 366.1
  },
  "q20_coverage_all": 0.789,
@@ -82,6 +82,6 @@ clearsky_persistence winter Nov-Mar 51.92  77.12    26.25   4.72            0.00
  "mean_next24h_energy_kWh_m2": 4.56
 }
 
-real	2m39,712s
-user	8m19,692s
-sys	0m6,492s
+real	2m25,719s
+user	7m25,027s
+sys	0m6,368s

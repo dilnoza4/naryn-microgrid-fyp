@@ -1,0 +1,50 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "1. Train forecasting models",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/train_forecast.py",
+      "args": ["."],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "2. Show training results and charts",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/plot_forecast_results.py",
+      "args": ["."],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "3. Build simulator replay (uses the trained model)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/build_replay.py",
+      "args": ["."],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Clean weather data",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/clean_weather.py",
+      "args": ["."],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Run unit tests",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["-q", "tests"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    }
+  ]
+}
