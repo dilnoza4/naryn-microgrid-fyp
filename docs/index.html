@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Testbed wiring simulator</title>
+<title>Naryn solar testbed simulator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -83,32 +83,79 @@ svg text{font-family:Barlow,sans-serif;fill:currentColor}
 #usbDot.go{animation:send .7s ease-in 1}
 @keyframes send{0%{opacity:1;transform:translateX(0)}90%{opacity:1;transform:translateX(100px)}100%{opacity:0;transform:translateX(100px)}}
 
-/* replay band */
-.rp-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
-@media(max-width:1000px){.rp-grid{grid-template-columns:minmax(0,1fr)}}
-.rp-chart{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
-.rp-chart svg{width:100%;height:auto;display:block}
-.rp-chart text{font-size:14px;fill:var(--mute)}
-.rp-chart .lbl{font-size:15px;font-weight:700;fill:var(--ink)}
-.rp-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.rp-row select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-.score{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
-.score th,.score td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:right}
-.score th:first-child,.score td:first-child{text-align:left}
-.score .better{color:var(--ow);font-weight:700}
-.seg2{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg2 button{border:0;border-radius:0}
-.seg2 button.on{background:var(--hl);color:#fff;box-shadow:none}
-.rp-now{font-weight:700;font-variant-numeric:tabular-nums}
+/* ---------- tabs ---------- */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
+.tabs button{font-size:16px;padding:10px 16px;border-radius:10px}
+.tabs button.on{background:var(--hl);border-color:var(--hl);color:#fff}
+/* ---------- winter test ---------- */
+.wt{display:grid;gap:16px}
+.wt .lead{font-size:18px;max-width:80ch}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:800px){.cmp{grid-template-columns:1fr}}
+.who{border-radius:12px;padding:14px 16px;border:2px solid var(--line);background:var(--card)}
+.who h3{margin:0 0 4px;font:700 19px/1.2 "Barlow Semi Condensed",Barlow,sans-serif}
+.who.simple{border-color:var(--usb)}.who.smart{border-color:var(--hl)}
+.who .tagx{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.who.simple .tagx{color:var(--mute)}.who.smart .tagx{color:var(--hl)}
+.who p{margin:.3em 0;font-size:15.5px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar .seg2{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.bar .seg2 button{border:0;border-radius:0;font-size:15px}
+.bar .seg2 button.on{background:var(--hl);color:#fff}
+.bar select{font:inherit;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.now2{display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:stretch}
+@media(max-width:900px){.now2{grid-template-columns:1fr}}
+.sky2{border-radius:12px;padding:14px;background:var(--card);border:1px solid var(--line);display:grid;gap:8px;align-content:start}
+.clock2{font:700 30px/1 "Barlow Semi Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}
+.date2{color:var(--mute);font-weight:600}
+.fcbox{border-top:1px solid var(--line);padding-top:8px;font-size:15px}
+.fcbar{height:12px;border-radius:6px;background:var(--line);position:relative;margin:6px 0 2px;overflow:hidden}
+.fcbar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.fcmark{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--ink)}
+.verdict{font-weight:700}
+.houses{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:700px){.houses{grid-template-columns:1fr}}
+.house{border-radius:12px;padding:14px 16px;background:var(--card);border:2px solid var(--line);display:grid;gap:10px;align-content:start}
+.house.simple{border-color:var(--usb)}.house.smart{border-color:var(--hl)}
+.house h3{margin:0;font:700 19px/1.2 "Barlow Semi Condensed",Barlow,sans-serif}
+.devs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dev{border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;font-size:14px;font-weight:600}
+.dev svg{width:46px;height:46px;display:block;margin:0 auto 4px}
+.dev .st{display:block;font-size:13px;font-weight:700}
+.dev.is-on .st{color:var(--ow)}.dev.is-off .st{color:var(--pos)}.dev.is-idle .st{color:var(--mute)}
+.say{font-size:16px;line-height:1.45;min-height:4.4em;border-left:4px solid var(--line);padding-left:10px}
+.house.smart .say{border-left-color:var(--hl)}
+.warn{color:var(--pos);font-weight:700}
+.days{display:grid;grid-template-columns:110px repeat(14,minmax(0,1fr));gap:3px;font-size:13px;align-items:stretch}
+.days .h{font-weight:700;color:var(--mute);display:flex;align-items:center}
+.days .d{border-radius:6px;padding:4px 2px;text-align:center;cursor:pointer;border:2px solid transparent;background:var(--bg)}
+.days .d.cur{border-color:var(--hl)}
+.days .sunb{height:44px;display:flex;align-items:flex-end;justify-content:center;gap:2px}
+.days .sunb i{width:9px;border-radius:2px 2px 0 0}
+.days .ok{background:light-dark(#dff3e8,#173827)}.days .mid{background:light-dark(#fff1cf,#3a3016)}.days .bad{background:light-dark(#fde0dc,#3d1d1b)}
+.days .big{font-weight:700;font-size:13.5px}
+.res{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:800px){.res{grid-template-columns:1fr}}
+.resc{border-radius:12px;border:1px solid var(--line);background:var(--card);padding:12px 14px}
+.resc .q{font-weight:700;margin-bottom:6px}
+.resc .nums{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-variant-numeric:tabular-nums}
+.resc .nums div{border-radius:8px;padding:6px 8px;background:var(--bg)}
+.resc .nums b{display:block;font-size:22px}
+.resc .nums .win{outline:2px solid var(--ow)}
+.concl{font-size:17px;font-weight:600;background:var(--tint);border:1px solid var(--hl);border-radius:12px;padding:12px 14px}
+details.how{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--card)}
+details.how summary{cursor:pointer;font-weight:700}
+details.how li{margin:.25em 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <section class="band"><div class="wrap">
-  <h1>Testbed wiring simulator</h1>
-  <p class="mute">First build the testbed wire by wire with Next, in the order you would connect it on the bench. Then it switches on: moving white dots show current flowing, the numbers on the board show how much, and the blue box on the right explains in plain words what is happening and why. Click any part to learn what it does.</p>
+  <h1>Naryn solar testbed simulator</h1>
+  <div class="tabs" role="tablist"><button id="tabW" class="on">① Wiring the testbed</button><button id="tabR">② Winter test with real data and the AI forecast</button></div>
+  <p class="mute" id="wiringIntro">First build the testbed wire by wire with Next, in the order you would connect it on the bench. Then it switches on: moving white dots show current flowing, the numbers on the board show how much, and the blue box on the right explains in plain words what is happening and why. Click any part to learn what it does.</p>
 
-  <div class="app">
+  <div class="app" id="wiringApp">
     <div class="board">
       <svg viewBox="0 -32 1000 772" role="img" aria-label="Wiring board for the indoor testbed. Power side on top: solar panel, fuse F1, INA219 number 1, charge controller, fuse F3, relay and 12 volt lamp, with the battery below the controller through fuse F2. Signal side below: ESP8266 number 1 in the middle, wired to both INA219 boards, two DS18B20 temperature probes and a light sensor. ESP8266 number 2 on the right drives the 3 volt relay. Both boards connect by USB to the Raspberry Pi, which has its own USB-C supply.">
         <defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="currentColor" stroke-width="2" opacity=".35"/></pattern></defs>
@@ -372,43 +419,64 @@ svg text{font-family:Barlow,sans-serif;fill:currentColor}
   </div>
 </div></section>
 
-<section class="band" id="replayBand" style="padding-top:0"><div class="wrap">
-  <h1 style="font-size:clamp(24px,3vw,32px)">Replay real Naryn data with the trained forecast</h1>
-  <p class="mute">Fourteen real days, <b>16–29 November 2022</b>, from the 2022 validation year. Sunlight comes from NASA POWER and is turned into the output of a 100 W panel, the temperature is the corrected site temperature, and every hour the <b>trained LightGBM model</b> forecasts the next 24 hours of sun using only data available at that hour. The battery's capacity and charging limits come from the battery model fitted to the Panasonic lab data. Two controllers run on exactly the same hours, and the board above shows the one you pick.</p>
-  <div class="rp-grid">
-    <div class="rp-chart">
-      <svg id="rpChart" viewBox="0 0 1000 452" role="img" aria-label="Fourteen days of solar power, forecast, battery charge for both controllers and temperature."></svg>
-      <div class="legend">
-        <span><i class="sw" style="background:var(--sun)"></i>actual solar power</span>
-        <span><i class="sw" style="background:var(--pos)"></i>forecast made 24 h earlier</span>
-        <span><i class="sw" style="background:var(--hl)"></i>battery, forecast-aware</span>
-        <span><i class="sw" style="background:var(--usb)"></i>battery, fixed rule</span>
-        <span><i class="sw" style="background:var(--sda);opacity:.35"></i>battery below 0 °C (no safe charging)</span>
+<section class="band hide" id="replayBand" style="padding-top:0"><div class="wrap wt">
+  <p class="lead"><b>The question:</b> if the controller knows tomorrow's sunshine in advance, does it keep the power on better? To check, I replay <b>14 real winter days in Naryn (16–29 November 2022)</b> and run two controllers on exactly the same weather.</p>
+
+  <div class="cmp">
+    <div class="who simple"><span class="tagx">What is used today</span><h3>Simple controller</h3>
+      <p>Keeps everything on until the battery is almost empty (15 %), then switches <b>everything</b> off, even the essential device, until the battery is back at 25 %.</p>
+      <p>It charges the battery even when it is below 0 °C, which damages lithium batteries.</p></div>
+    <div class="who smart"><span class="tagx">My project</span><h3>Smart controller</h3>
+      <p>Every hour it asks my <b>trained AI model</b> how much sun the next 24 hours will bring. If tomorrow looks dark, it saves energy early by switching the evening light off, so the <b>essential device never loses power</b>.</p>
+      <p>It never charges a battery that is below 0 °C.</p></div>
+  </div>
+
+  <div class="bar">
+    <b>Where is the battery?</b>
+    <span class="seg2"><button id="wtBox" class="on">In an insulated box</button><button id="wtCold">Outside in the cold</button></span>
+    <span class="mute" id="wtWhere" style="font-size:14.5px"></span>
+  </div>
+
+  <div class="now2">
+    <div class="sky2">
+      <div class="clock2" id="wtClock">00:00</div><div class="date2" id="wtDate">--</div>
+      <svg id="wtSky" viewBox="0 0 120 70" width="120" height="70" aria-hidden="true"></svg>
+      <div id="wtSun" style="font-weight:600"></div>
+      <div class="fcbox"><div><b>AI forecast, next 24 h</b></div>
+        <div class="fcbar"><i id="wtFcFill"></i><span class="fcmark" id="wtFcMark"></span></div>
+        <div id="wtFcTxt" style="font-size:14px"></div></div>
+      <div class="bar" style="margin-top:4px">
+        <button id="wtPrev" title="One hour back">◀</button>
+        <button id="wtPlay" class="primary">▶ Play</button>
+        <button id="wtNext" title="One hour forward">▶|</button>
+        <select id="wtSpeed" aria-label="Speed"><option value="700">slow</option><option value="300" selected>normal</option><option value="90">fast</option></select>
       </div>
     </div>
-    <div class="side">
-      <div class="card ctl">
-        <h2>Replay controls</h2>
-        <div class="rp-row">
-          <button class="primary" id="rpPlay">Play replay</button>
-          <select id="rpSpeed" aria-label="Speed"><option value="600">slow</option><option value="250" selected>normal</option><option value="80">fast</option></select>
-          <span class="rp-now" id="rpNow">--</span>
-        </div>
-        <input type="range" id="rpPos" min="0" max="335" value="0" aria-label="Position in the replay">
-        <label>Board shows
-          <span class="seg2"><button id="rpShowS" class="on">forecast-aware</button><button id="rpShowF">fixed rule</button></span>
-        </label>
-        <label for="rpWarm">Battery kept warmer by the enclosure <span id="rpWarmVal">+0 °C</span></label>
-        <input type="range" id="rpWarm" min="0" max="15" value="0">
-        <p class="mute" style="font-size:14px;margin:0">+0 °C means the battery is as cold as the outside air, the worst case. An insulated enclosure would keep it warmer.</p>
-      </div>
-      <div class="card">
-        <h2>Result over the 14 days</h2>
-        <table class="score" id="rpScore"></table>
-        <p class="mute" style="font-size:13px;margin:8px 0 0">Model: 12 V 20 Ah lithium battery (240 Wh), 3 W critical load all day, 10 W lamp wanted 07–08 and 17–23. Fixed rule: like the charge controller, everything on until the battery falls below 15 %, then everything off until 25 %, and it charges at any temperature. Forecast-aware: an early version of the proposal's controller. It never charges below 0 °C, and when the cautious forecast says tomorrow will not cover the needs, it keeps a reserve for the critical load and sheds the lamp. FYP II replaces this rule with the 24-hour optimiser.</p>
-      </div>
+    <div class="houses">
+      <div class="house simple"><h3>Simple controller</h3><div class="devs" id="wtDevF"></div><div class="say" id="wtSayF"></div></div>
+      <div class="house smart"><h3>Smart controller (my project)</h3><div class="devs" id="wtDevS"></div><div class="say" id="wtSayS"></div></div>
     </div>
   </div>
+
+  <div class="card" style="padding:12px 14px">
+    <h2 style="margin-bottom:6px">Day by day <span class="mute" style="font-size:14px;font-weight:600">(click a day to jump to its evening)</span></h2>
+    <div class="days" id="wtDays"></div>
+    <p class="mute" style="font-size:13.5px;margin:8px 0 0">Sun bars: <span style="color:var(--sun);font-weight:700">■</span> real sunshine that day, <span style="color:var(--pos);font-weight:700">■</span> what the AI forecast at midnight. Colours: green = everything fine, yellow = evening light partly switched off, red = the essential device lost power.</p>
+  </div>
+
+  <div class="res" id="wtRes"></div>
+  <div class="concl" id="wtConcl"></div>
+
+  <details class="how"><summary>How this was made (data, model and assumptions)</summary>
+    <ul>
+      <li><b>Weather:</b> real hourly sunshine for Naryn from NASA POWER, turned into the output of the 100 W panel (horizontal panel, 85 % efficiency), and the corrected Naryn temperature from my cleaned dataset. November 2022 is in the validation year, so the locked 2023–2024 test years are not used.</li>
+      <li><b>AI forecast:</b> my trained LightGBM model, cautious version (it aims to be below the real value in about 4 hours out of 5). Every hour it forecasts the next 24 hours using only data available at that hour.</li>
+      <li><b>Battery:</b> 12 V 20 Ah lithium battery (240 Wh). How much it can hold and how fast it can charge at each temperature comes from my battery model fitted to the Panasonic lab data; below 0 °C it must not be charged.</li>
+      <li><b>Loads:</b> an essential device of 3 W that should run all the time (for example a router or a sensor), and a 10 W evening light wanted 07:00–08:00 and 17:00–23:00 (98 hours in 14 days).</li>
+      <li><b>Insulated box:</b> assumed to keep the battery 10 °C warmer than the outside air. This will be measured on the outdoor testbed.</li>
+      <li><b>Limits:</b> the smart controller here is a simple first version of the proposal's controller; FYP II replaces it with the 24-hour optimiser. Numbers come from a simple energy model, not from the real testbed.</li>
+    </ul>
+  </details>
 </div></section>
 
 <script>
@@ -552,8 +620,7 @@ function story(m){
   if(m.espOn)P.push(`Each ${S.day?'tick':'minute'} ESP8266 #1 reads every sensor (they flash green) and sends one line along its USB cable (the green dot). The Pi saves it as a new row in its database.`);
   else P.push("No readings reach the Pi, so the logger records a gap instead of a row.");
   let html=P.map(t=>`<p>${t}</p>`).join('');
-  if(S.replay)html=`<p class="decision">${S.reason}</p>`+html+`<p class="mute" style="font-size:14px">Real data: ${REPLAY.t[RP.i]}, ${REPLAY.period}. The board shows the ${RP.show==='s'?'forecast-aware controller':'fixed rule'}.</p>`;
-  else if(S.day)html=`<p class="decision"><b>Pi's decision.</b> ${S.reason}</p>`+html+`<p class="mute" style="font-size:14px">In this demo the Pi follows a simple reserve rule. Your real controller will plan the next 24 hours from the solar forecast and the battery model.</p>`;
+  if(S.day)html=`<p class="decision"><b>Pi's decision.</b> ${S.reason}</p>`+html+`<p class="mute" style="font-size:14px">In this demo the Pi follows a simple reserve rule. Your real controller will plan the next 24 hours from the solar forecast and the battery model.</p>`;
   return html;
 }
 
@@ -634,140 +701,154 @@ setInterval(()=>{
 
 syncInputs();go(0);
 
-// ===================== replay with real data and the trained model =====================
+// ===================== winter test with real data and the trained model =====================
 const REPLAY=/*REPLAY_DATA_START*/{"period":"16–29 November 2022, Naryn","t":["16 Nov 00:00","16 Nov 01:00","16 Nov 02:00","16 Nov 03:00","16 Nov 04:00","16 Nov 05:00","16 Nov 06:00","16 Nov 07:00","16 Nov 08:00","16 Nov 09:00","16 Nov 10:00","16 Nov 11:00","16 Nov 12:00","16 Nov 13:00","16 Nov 14:00","16 Nov 15:00","16 Nov 16:00","16 Nov 17:00","16 Nov 18:00","16 Nov 19:00","16 Nov 20:00","16 Nov 21:00","16 Nov 22:00","16 Nov 23:00","17 Nov 00:00","17 Nov 01:00","17 Nov 02:00","17 Nov 03:00","17 Nov 04:00","17 Nov 05:00","17 Nov 06:00","17 Nov 07:00","17 Nov 08:00","17 Nov 09:00","17 Nov 10:00","17 Nov 11:00","17 Nov 12:00","17 Nov 13:00","17 Nov 14:00","17 Nov 15:00","17 Nov 16:00","17 Nov 17:00","17 Nov 18:00","17 Nov 19:00","17 Nov 20:00","17 Nov 21:00","17 Nov 22:00","17 Nov 23:00","18 Nov 00:00","18 Nov 01:00","18 Nov 02:00","18 Nov 03:00","18 Nov 04:00","18 Nov 05:00","18 Nov 06:00","18 Nov 07:00","18 Nov 08:00","18 Nov 09:00","18 Nov 10:00","18 Nov 11:00","18 Nov 12:00","18 Nov 13:00","18 Nov 14:00","18 Nov 15:00","18 Nov 16:00","18 Nov 17:00","18 Nov 18:00","18 Nov 19:00","18 Nov 20:00","18 Nov 21:00","18 Nov 22:00","18 Nov 23:00","19 Nov 00:00","19 Nov 01:00","19 Nov 02:00","19 Nov 03:00","19 Nov 04:00","19 Nov 05:00","19 Nov 06:00","19 Nov 07:00","19 Nov 08:00","19 Nov 09:00","19 Nov 10:00","19 Nov 11:00","19 Nov 12:00","19 Nov 13:00","19 Nov 14:00","19 Nov 15:00","19 Nov 16:00","19 Nov 17:00","19 Nov 18:00","19 Nov 19:00","19 Nov 20:00","19 Nov 21:00","19 Nov 22:00","19 Nov 23:00","20 Nov 00:00","20 Nov 01:00","20 Nov 02:00","20 Nov 03:00","20 Nov 04:00","20 Nov 05:00","20 Nov 06:00","20 Nov 07:00","20 Nov 08:00","20 Nov 09:00","20 Nov 10:00","20 Nov 11:00","20 Nov 12:00","20 Nov 13:00","20 Nov 14:00","20 Nov 15:00","20 Nov 16:00","20 Nov 17:00","20 Nov 18:00","20 Nov 19:00","20 Nov 20:00","20 Nov 21:00","20 Nov 22:00","20 Nov 23:00","21 Nov 00:00","21 Nov 01:00","21 Nov 02:00","21 Nov 03:00","21 Nov 04:00","21 Nov 05:00","21 Nov 06:00","21 Nov 07:00","21 Nov 08:00","21 Nov 09:00","21 Nov 10:00","21 Nov 11:00","21 Nov 12:00","21 Nov 13:00","21 Nov 14:00","21 Nov 15:00","21 Nov 16:00","21 Nov 17:00","21 Nov 18:00","21 Nov 19:00","21 Nov 20:00","21 Nov 21:00","21 Nov 22:00","21 Nov 23:00","22 Nov 00:00","22 Nov 01:00","22 Nov 02:00","22 Nov 03:00","22 Nov 04:00","22 Nov 05:00","22 Nov 06:00","22 Nov 07:00","22 Nov 08:00","22 Nov 09:00","22 Nov 10:00","22 Nov 11:00","22 Nov 12:00","22 Nov 13:00","22 Nov 14:00","22 Nov 15:00","22 Nov 16:00","22 Nov 17:00","22 Nov 18:00","22 Nov 19:00","22 Nov 20:00","22 Nov 21:00","22 Nov 22:00","22 Nov 23:00","23 Nov 00:00","23 Nov 01:00","23 Nov 02:00","23 Nov 03:00","23 Nov 04:00","23 Nov 05:00","23 Nov 06:00","23 Nov 07:00","23 Nov 08:00","23 Nov 09:00","23 Nov 10:00","23 Nov 11:00","23 Nov 12:00","23 Nov 13:00","23 Nov 14:00","23 Nov 15:00","23 Nov 16:00","23 Nov 17:00","23 Nov 18:00","23 Nov 19:00","23 Nov 20:00","23 Nov 21:00","23 Nov 22:00","23 Nov 23:00","24 Nov 00:00","24 Nov 01:00","24 Nov 02:00","24 Nov 03:00","24 Nov 04:00","24 Nov 05:00","24 Nov 06:00","24 Nov 07:00","24 Nov 08:00","24 Nov 09:00","24 Nov 10:00","24 Nov 11:00","24 Nov 12:00","24 Nov 13:00","24 Nov 14:00","24 Nov 15:00","24 Nov 16:00","24 Nov 17:00","24 Nov 18:00","24 Nov 19:00","24 Nov 20:00","24 Nov 21:00","24 Nov 22:00","24 Nov 23:00","25 Nov 00:00","25 Nov 01:00","25 Nov 02:00","25 Nov 03:00","25 Nov 04:00","25 Nov 05:00","25 Nov 06:00","25 Nov 07:00","25 Nov 08:00","25 Nov 09:00","25 Nov 10:00","25 Nov 11:00","25 Nov 12:00","25 Nov 13:00","25 Nov 14:00","25 Nov 15:00","25 Nov 16:00","25 Nov 17:00","25 Nov 18:00","25 Nov 19:00","25 Nov 20:00","25 Nov 21:00","25 Nov 22:00","25 Nov 23:00","26 Nov 00:00","26 Nov 01:00","26 Nov 02:00","26 Nov 03:00","26 Nov 04:00","26 Nov 05:00","26 Nov 06:00","26 Nov 07:00","26 Nov 08:00","26 Nov 09:00","26 Nov 10:00","26 Nov 11:00","26 Nov 12:00","26 Nov 13:00","26 Nov 14:00","26 Nov 15:00","26 Nov 16:00","26 Nov 17:00","26 Nov 18:00","26 Nov 19:00","26 Nov 20:00","26 Nov 21:00","26 Nov 22:00","26 Nov 23:00","27 Nov 00:00","27 Nov 01:00","27 Nov 02:00","27 Nov 03:00","27 Nov 04:00","27 Nov 05:00","27 Nov 06:00","27 Nov 07:00","27 Nov 08:00","27 Nov 09:00","27 Nov 10:00","27 Nov 11:00","27 Nov 12:00","27 Nov 13:00","27 Nov 14:00","27 Nov 15:00","27 Nov 16:00","27 Nov 17:00","27 Nov 18:00","27 Nov 19:00","27 Nov 20:00","27 Nov 21:00","27 Nov 22:00","27 Nov 23:00","28 Nov 00:00","28 Nov 01:00","28 Nov 02:00","28 Nov 03:00","28 Nov 04:00","28 Nov 05:00","28 Nov 06:00","28 Nov 07:00","28 Nov 08:00","28 Nov 09:00","28 Nov 10:00","28 Nov 11:00","28 Nov 12:00","28 Nov 13:00","28 Nov 14:00","28 Nov 15:00","28 Nov 16:00","28 Nov 17:00","28 Nov 18:00","28 Nov 19:00","28 Nov 20:00","28 Nov 21:00","28 Nov 22:00","28 Nov 23:00","29 Nov 00:00","29 Nov 01:00","29 Nov 02:00","29 Nov 03:00","29 Nov 04:00","29 Nov 05:00","29 Nov 06:00","29 Nov 07:00","29 Nov 08:00","29 Nov 09:00","29 Nov 10:00","29 Nov 11:00","29 Nov 12:00","29 Nov 13:00","29 Nov 14:00","29 Nov 15:00","29 Nov 16:00","29 Nov 17:00","29 Nov 18:00","29 Nov 19:00","29 Nov 20:00","29 Nov 21:00","29 Nov 22:00","29 Nov 23:00"],"hour":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"pv":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,5.2,15.3,20.3,26.1,26.9,25.8,21.4,13.2,6.5,0.4,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,6.7,20.2,30.3,37.9,40.0,38.3,33.2,22.0,11.5,1.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,5.2,16.0,20.0,24.9,27.1,30.9,25.8,17.0,7.1,0.7,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.9,6.6,11.0,15.8,19.4,15.4,15.7,10.6,4.5,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3.6,11.2,13.9,18.1,25.6,23.0,18.3,9.9,6.0,0.6,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3.3,12.0,15.6,20.7,22.8,22.1,18.1,13.9,4.9,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.3,6.9,11.3,15.3,16.7,15.2,15.2,10.6,4.7,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.8,7.6,13.5,17.7,17.5,13.1,13.0,8.8,3.1,0.4,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3.4,13.7,18.2,23.7,26.0,24.0,18.4,16.6,7.3,0.6,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3.4,13.7,18.0,25.0,26.8,23.7,17.6,18.8,8.4,0.6,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.9,14.5,20.8,27.0,30.2,30.8,27.5,22.4,9.9,0.6,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3.2,15.8,23.1,30.6,35.9,36.7,30.1,23.3,10.1,0.6,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.6,11.6,13.8,18.6,19.6,18.1,16.9,15.1,6.0,0.4,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.9,5.8,10.3,13.6,14.9,11.2,19.8,11.9,5.1,0.4,0.0,0.0,0.0,0.0,0.0,0.0],"tair":[-3.7,-4.2,-4.3,-3.8,-3.9,-3.6,-3.4,-2.9,-2.6,-1.3,0.6,2.5,3.7,4.2,4.4,4.2,3.3,1.8,-0.8,-2.0,-2.4,-2.1,-1.8,-1.8,-1.3,-1.6,-2.1,-2.4,-1.3,-1.1,-0.6,-0.7,-1.0,-1.2,-0.9,-0.4,-0.4,0.7,1.0,1.0,0.2,-0.9,-3.6,-4.6,-5.7,-6.3,-6.5,-6.4,-5.9,-5.4,-5.0,-4.7,-4.7,-4.1,-3.7,-2.9,-2.5,-1.4,0.6,3.1,4.8,6.0,6.3,6.2,5.2,4.2,2.8,2.0,0.7,-0.8,-1.7,-2.4,-2.9,-2.9,-2.3,-1.8,-2.2,-1.9,-0.9,-0.1,0.4,1.4,2.5,2.6,2.7,3.7,3.6,3.2,2.2,1.2,-0.1,-0.1,0.0,0.3,0.6,0.8,1.2,1.4,1.4,1.6,1.5,1.4,1.5,1.8,1.4,0.7,-0.1,0.3,1.6,2.4,2.4,2.2,0.7,0.7,-0.4,-0.4,-0.2,-0.0,0.0,-0.4,-0.9,-3.3,-3.7,-3.6,-3.0,-2.9,-2.5,-2.0,-2.8,-2.6,-1.8,-1.0,-0.4,1.4,1.7,1.4,1.0,-0.1,-1.2,-1.2,-1.4,-1.8,-2.1,-2.2,-2.0,-2.4,-1.7,-2.1,-2.3,-1.6,-1.5,-1.2,-1.0,-0.4,-0.2,0.4,0.9,1.7,1.9,1.9,0.7,-0.3,-0.8,-0.1,0.1,0.5,0.7,0.8,1.1,1.4,1.6,1.7,1.8,2.1,2.2,2.2,2.6,3.2,3.4,3.4,2.9,3.3,3.2,2.9,2.5,1.9,1.0,1.0,0.7,0.3,-1.2,-3.6,-5.0,1.1,-0.5,-1.2,-1.5,-1.4,-1.7,-2.1,-2.4,-2.7,-2.6,-1.9,-0.7,1.5,2.9,4.2,4.3,2.9,1.0,-0.2,-1.8,-2.4,-3.1,-4.9,-6.0,-4.9,-6.0,-7.4,-9.8,-11.2,-11.4,-11.2,-11.4,-10.5,-8.6,-5.6,-1.9,1.8,4.2,4.9,4.0,2.0,-0.2,-1.1,-2.0,-2.6,-3.4,-3.9,-4.4,-4.5,-5.4,-6.2,-7.0,-7.5,-7.9,-7.8,-8.1,-7.0,-3.9,-0.9,1.2,2.4,2.8,3.0,2.4,1.5,0.5,0.7,0.7,0.8,0.6,0.4,0.2,-0.8,-1.4,-2.0,-2.9,-3.4,-4.8,-7.4,-8.4,-8.5,-8.2,-6.9,-5.2,-2.7,-1.6,-1.3,-1.7,-3.7,-6.6,-8.5,-10.3,-11.8,-13.3,-13.3,-13.0,-13.8,-13.6,-13.1,-13.0,-13.1,-13.4,-13.4,-13.6,-13.1,-11.6,-8.4,-5.9,-5.1,-3.2,-2.0,-1.6,-2.1,-3.1,-3.3,-4.1,-4.1,-4.3,-4.5,-4.3,-3.9,-3.9,-3.0,-3.1,-3.1,-3.3,-2.3,-1.7,-1.0,-0.4,0.3,0.9,2.0,1.7,1.7,1.6,0.7,-0.1,0.2,0.2,0.4,0.2,0.0],"fc24":[206.0,207.0,207.0,206.0,203.0,199.0,198.0,195.0,191.0,169.0,154.0,152.0,141.0,143.0,144.0,121.0,145.0,145.0,150.0,150.0,147.0,142.0,135.0,132.0,131.0,132.0,132.0,134.0,131.0,131.0,131.0,131.0,176.0,197.0,203.0,199.0,196.0,194.0,185.0,178.0,194.0,194.0,195.0,196.0,197.0,198.0,198.0,198.0,194.0,192.0,191.0,191.0,192.0,193.0,190.0,189.0,199.0,184.0,150.0,147.0,132.0,136.0,134.0,127.0,126.0,122.0,124.0,123.0,123.0,124.0,124.0,124.0,124.0,124.0,123.0,122.0,122.0,122.0,121.0,121.0,79.0,69.0,75.0,90.0,97.0,94.0,99.0,106.0,102.0,102.0,99.0,99.0,97.0,91.0,90.0,90.0,88.0,87.0,88.0,89.0,90.0,93.0,93.0,94.0,140.0,136.0,113.0,111.0,132.0,127.0,132.0,111.0,141.0,138.0,136.0,136.0,136.0,135.0,136.0,139.0,141.0,144.0,144.0,144.0,141.0,140.0,140.0,140.0,148.0,145.0,113.0,122.0,120.0,120.0,109.0,124.0,102.0,105.0,105.0,105.0,106.0,106.0,106.0,106.0,105.0,101.0,98.0,99.0,97.0,98.0,97.0,97.0,99.0,77.0,77.0,87.0,89.0,94.0,103.0,103.0,113.0,113.0,110.0,109.0,107.0,103.0,103.0,102.0,100.0,100.0,100.0,100.0,100.0,99.0,99.0,100.0,131.0,98.0,97.0,100.0,100.0,97.0,103.0,107.0,102.0,102.0,102.0,104.0,104.0,105.0,108.0,112.0,112.0,98.0,100.0,99.0,110.0,108.0,103.0,101.0,157.0,149.0,140.0,139.0,139.0,135.0,123.0,132.0,130.0,136.0,138.0,143.0,145.0,145.0,143.0,144.0,146.0,149.0,151.0,151.0,152.0,152.0,152.0,151.0,169.0,164.0,147.0,148.0,137.0,125.0,116.0,135.0,139.0,137.0,138.0,137.0,136.0,135.0,135.0,135.0,133.0,136.0,136.0,134.0,127.0,128.0,130.0,131.0,147.0,154.0,124.0,124.0,125.0,139.0,147.0,161.0,174.0,173.0,173.0,172.0,170.0,169.0,170.0,170.0,170.0,171.0,171.0,172.0,173.0,174.0,177.0,182.0,195.0,188.0,169.0,172.0,170.0,171.0,170.0,180.0,183.0,184.0,185.0,185.0,185.0,185.0,185.0,185.0,185.0,184.0,184.0,184.0,182.0,182.0,188.0,190.0,187.0,157.0,117.0,113.0,106.0,103.0,109.0,129.0,126.0,124.0,122.0,122.0,122.0,122.0,122.0,121.0,121.0,121.0,121.0,120.0,120.0,121.0,120.0,121.0,123.0,79.0,75.0,77.0,81.0,81.0,115.0,112.0,119.0,119.0,119.0,119.0,119.0,118.0,118.0,118.0],"fc24p":[219.0,221.0,221.0,218.0,219.0,218.0,218.0,219.0,213.0,198.0,184.0,182.0,176.0,179.0,179.0,162.0,179.0,179.0,187.0,187.0,187.0,180.0,172.0,168.0,166.0,167.0,169.0,169.0,166.0,165.0,164.0,165.0,200.0,215.0,230.0,223.0,219.0,217.0,215.0,211.0,218.0,218.0,218.0,218.0,219.0,219.0,219.0,219.0,218.0,218.0,217.0,217.0,218.0,218.0,219.0,219.0,226.0,209.0,183.0,176.0,171.0,177.0,176.0,171.0,173.0,171.0,169.0,169.0,169.0,171.0,171.0,171.0,170.0,170.0,169.0,169.0,169.0,169.0,169.0,167.0,113.0,101.0,112.0,125.0,135.0,136.0,143.0,149.0,147.0,148.0,144.0,141.0,135.0,129.0,127.0,127.0,126.0,126.0,125.0,126.0,126.0,127.0,126.0,127.0,167.0,167.0,136.0,138.0,163.0,163.0,166.0,146.0,172.0,167.0,168.0,168.0,167.0,166.0,166.0,171.0,172.0,178.0,178.0,178.0,175.0,173.0,173.0,172.0,176.0,174.0,147.0,159.0,161.0,159.0,151.0,163.0,141.0,146.0,146.0,146.0,151.0,151.0,153.0,151.0,150.0,141.0,138.0,139.0,139.0,139.0,138.0,138.0,138.0,106.0,109.0,120.0,125.0,128.0,138.0,136.0,145.0,144.0,142.0,142.0,141.0,140.0,140.0,140.0,139.0,139.0,139.0,138.0,139.0,138.0,138.0,139.0,162.0,123.0,126.0,129.0,132.0,128.0,136.0,142.0,144.0,144.0,144.0,143.0,141.0,141.0,145.0,147.0,157.0,135.0,139.0,139.0,144.0,144.0,141.0,140.0,182.0,178.0,167.0,168.0,169.0,164.0,161.0,163.0,162.0,166.0,168.0,173.0,177.0,177.0,174.0,173.0,172.0,179.0,179.0,180.0,180.0,181.0,181.0,181.0,195.0,186.0,170.0,175.0,164.0,156.0,153.0,171.0,175.0,176.0,178.0,176.0,175.0,175.0,175.0,174.0,171.0,174.0,174.0,173.0,170.0,171.0,171.0,172.0,176.0,177.0,159.0,158.0,160.0,169.0,180.0,192.0,197.0,194.0,192.0,191.0,189.0,188.0,188.0,189.0,189.0,189.0,189.0,190.0,190.0,191.0,192.0,197.0,211.0,209.0,187.0,189.0,193.0,197.0,195.0,201.0,205.0,204.0,205.0,205.0,205.0,205.0,205.0,205.0,205.0,205.0,205.0,205.0,205.0,206.0,208.0,209.0,203.0,180.0,146.0,145.0,140.0,139.0,146.0,159.0,158.0,155.0,154.0,154.0,156.0,156.0,156.0,155.0,155.0,154.0,154.0,153.0,153.0,153.0,154.0,153.0,154.0,105.0,103.0,111.0,117.0,121.0,147.0,147.0,152.0,153.0,153.0,153.0,152.0,151.0,152.0,152.0],"dpv":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,5.0,16.7,25.6,33.2,38.0,36.2,29.5,20.4,10.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,4.7,14.2,22.0,28.1,31.0,30.0,24.9,15.4,7.8,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,5.0,16.5,27.3,33.9,37.2,35.7,29.5,20.1,9.6,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,4.6,15.2,22.0,27.5,29.9,29.3,24.2,16.5,7.4,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.9,11.1,18.3,22.3,25.8,25.0,19.8,14.2,6.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3.2,12.5,19.5,24.2,29.6,28.6,23.4,13.8,7.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3.2,12.6,19.9,26.2,29.4,27.8,20.9,15.6,5.9,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.7,10.6,17.7,22.2,24.9,24.2,19.4,12.9,6.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.7,10.5,17.8,22.6,25.0,24.0,19.7,13.8,5.8,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3.0,12.7,20.9,27.5,30.4,28.3,23.1,15.8,6.6,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3.0,13.2,21.2,28.1,29.3,27.1,22.1,17.0,7.4,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.7,12.7,19.2,25.1,28.1,29.5,25.5,19.2,8.6,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3.0,14.3,22.6,29.9,34.3,33.7,27.6,20.0,8.6,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.7,12.2,19.6,24.4,26.5,25.2,20.8,15.4,6.3,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"dq":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,4.2,13.6,21.8,28.0,32.1,30.5,24.7,16.5,8.7,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,4.0,11.3,17.7,23.4,24.4,24.1,20.1,11.2,6.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3.9,13.7,23.0,29.0,32.3,31.1,25.1,16.6,8.4,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3.8,12.3,17.4,23.0,22.8,22.2,18.5,12.1,5.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.0,7.3,11.7,15.3,17.9,17.2,13.7,9.8,4.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.7,9.9,15.0,18.6,23.6,21.9,18.9,10.4,5.6,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.4,9.7,13.4,18.6,20.6,20.2,15.2,11.8,4.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.8,7.4,13.0,16.5,18.2,18.0,14.9,9.5,4.4,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.1,7.6,12.7,16.9,18.6,18.0,14.9,10.1,3.9,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.5,10.2,16.9,22.6,24.9,23.5,17.8,12.6,5.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.4,11.0,17.6,23.7,24.3,21.6,16.6,13.8,6.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.2,10.2,14.4,19.1,20.9,23.3,21.0,16.0,7.3,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.4,11.9,18.9,26.0,28.9,28.4,24.1,17.7,7.4,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.3,9.8,14.1,18.6,19.7,18.4,15.5,12.3,4.8,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"bat":{"t0":-30,"cap":[0.6261,0.6261,0.6261,0.6261,0.6261,0.6261,0.6261,0.6261,0.6261,0.6261,0.7826,0.7874,0.7922,0.7969,0.8017,0.8065,0.8113,0.8161,0.8209,0.8257,0.8304,0.8352,0.84,0.8448,0.8497,0.8545,0.8593,0.8641,0.8689,0.8737,0.8785,0.8834,0.8882,0.893,0.8979,0.9027,0.9075,0.9124,0.9172,0.9221,0.9269,0.9318,0.9366,0.9415,0.9463,0.9512,0.9561,0.9609,0.9658,0.9707,0.9756,0.9805,0.9853,0.9902,0.9951,1.0,1.0,1.0,1.0,1.0,1.0],"pdis":[0.3716,0.3716,0.3716,0.3716,0.3716,0.3716,0.3716,0.3716,0.3716,0.3716,0.4644,0.4853,0.507,0.5294,0.5526,0.5767,0.6016,0.6274,0.6541,0.6817,0.7103,0.7398,0.7588,0.7725,0.7856,0.798,0.8099,0.8212,0.832,0.8424,0.8522,0.8617,0.8707,0.8793,0.8876,0.8955,0.9031,0.9103,0.9172,0.9239,0.9302,0.9363,0.9422,0.9478,0.9532,0.9583,0.9633,0.9681,0.9726,0.977,0.9812,0.9853,0.9892,0.9929,0.9965,1.0,1.0,1.0,1.0,1.0,1.0],"pch":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0]}}/*REPLAY_DATA_END*/;
-const RP={i:0,timer:null,show:'s',warm:0,res:null};
+var RP={i:0,timer:null,warm:10,res:null};
 const CAP_WH=240,CRIT_W=3,LAMP_W=10,ETA_C=0.95,ETA_D=0.95,P_CH=120,LAMP_H=new Set([7,17,18,19,20,21,22]);
+const NEED_WH=CRIT_W*24+LAMP_W*7;
 function batLook(arr,T){const b=REPLAY.bat,x=Math.max(-30,Math.min(30,T))-b.t0,i=Math.floor(x),f=x-i;return i>=arr.length-1?arr[arr.length-1]:arr[i]*(1-f)+arr[i+1]*f}
 function runReplay(warm){
   const R=REPLAY,N=R.t.length,out={};
   for(const c of ['f','s']){
-    let s=0.6,cut=false;const soc=[],lamp=[],crit=[],why=[],tb=[];
-    let lampH=0,wantH=0,critMiss=0,cold=0,waste=0,minS=1;
+    let s=0.6,cut=false;
+    const o={soc:[],lamp:[],crit:[],chg:[],why:[],tb:[],lampH:0,wantH:0,critMiss:0,cold:0,waste:0,minS:1};
     for(let i=0;i<N;i++){
-      const T=R.tair[i]+warm,Ceff=CAP_WH*batLook(R.bat.cap,T),pv=R.pv[i],want=LAMP_H.has(R.hour[i]);
-      let critOn,lampOn,chargeOK,pchMax,reason='';
-      const avail=s*Ceff;
+      const T=R.tair[i]+warm,Ceff=CAP_WH*batLook(R.bat.cap,T),pv=R.pv[i],want=LAMP_H.has(R.hour[i]),h=R.hour[i];
+      const avail=s*Ceff;let critOn,lampOn,chargeOK,pchMax,cause='';
       if(c==='f'){
         if(cut&&s>0.25)cut=false;
         if(!cut&&s<0.15)cut=true;
-        critOn=!cut;lampOn=!cut&&want;chargeOK=true;pchMax=P_CH;
-        reason=cut?'The battery fell below 15 %, so the charge controller cut every load, the critical one too, until it is back above 25 %.':want?'Fixed rule: the battery is above 15 %, so the lamp is on. The rule does not look at tomorrow or at the temperature.':'Fixed rule: no lamp needed now. The battery charges whenever there is sun, even below 0 °C.';
+        critOn=!cut;lampOn=!cut&&want;chargeOK=true;pchMax=P_CH;cause=cut?'cut':'';
       }else{
-        const need=CRIT_W*24+LAMP_W*7,fc=R.fc24[i]*ETA_C,short=Math.max(0,need-fc);
+        const fc=R.fc24[i]*ETA_C,short=Math.max(0,NEED_WH-fc);
         const reserve=0.15*Ceff+Math.min(CRIT_W*24,short);
         critOn=avail-Math.max(0,CRIT_W-pv)/ETA_D>=0.05*Ceff;
-        lampOn=want&&critOn&&(avail-Math.max(0,CRIT_W+LAMP_W-pv)/ETA_D>=reserve);
+        const enough=avail-Math.max(0,CRIT_W+LAMP_W-pv)/ETA_D>=reserve;
+        lampOn=want&&critOn&&enough;
+        if(want&&!lampOn)cause=!critOn?'empty':short>0?'forecast':'low';
         chargeOK=T>=0;pchMax=P_CH*batLook(R.bat.pch,T);
-        const u=Math.round(avail),r=Math.round(reserve),f=Math.round(R.fc24[i]);
-        if(want&&lampOn)reason=`People want light. The battery holds ${u} Wh usable at ${T.toFixed(0)} °C, above the ${r} Wh reserve, and the cautious forecast promises ${f} Wh of sun in the next 24 h, so the Pi switches the lamp on.`;
-        else if(want)reason=short>0?`People want light, but the cautious forecast promises only ${f} Wh of sun in the next 24 h, less than the ${need} Wh needed. The Pi keeps a ${r} Wh reserve for the critical load and sheds the lamp.`:`People want light, but the battery holds only ${u} Wh, below the ${r} Wh reserve. The Pi sheds the lamp to protect the critical load.`;
-        else reason=`No lamp needed now. The cautious forecast for the next 24 h is ${f} Wh of sun.`;
-        if(pv>1&&!chargeOK)reason+=` The battery is at ${T.toFixed(0)} °C, below 0 °C, so charging is blocked to protect it.`;
       }
-      const load=(critOn?CRIT_W:0)+(lampOn?LAMP_W:0);
-      const net=pv-load;
+      const load=(critOn?CRIT_W:0)+(lampOn?LAMP_W:0),net=pv-load;let chg='none';
       if(net>=0){
-        const room=Math.max(0,(1-s)*Ceff/ETA_C);
-        const ch=chargeOK?Math.min(net,pchMax,room):0;
-        if(c==='f'&&ch>0.5&&T<0)cold++;
-        waste+=net-ch;s+=ch*ETA_C/Ceff;
+        const room=Math.max(0,(1-s)*Ceff/ETA_C),ch=chargeOK?Math.min(net,pchMax,room):0;
+        if(net>1){chg=!chargeOK?'blocked':room<1?'full':T<0?'frozen':'charging'}
+        if(c==='f'&&ch>0.5&&T<0)o.cold++;
+        o.waste+=net-ch;s+=ch*ETA_C/Ceff;
       }else{
         const draw=-net/ETA_D;
-        if(draw>s*Ceff){ // battery runs out: drop the lamp first, then the critical load
-          if(lampOn){lampOn=false}
-          const draw2=Math.max(0,(critOn?CRIT_W:0)-pv)/ETA_D;
-          if(draw2>s*Ceff){critOn=false;s=0}else s-=draw2/Ceff;
-        }else s-=draw/Ceff;
+        if(draw>s*Ceff){if(lampOn){lampOn=false;cause=cause||'empty'}const d2=Math.max(0,(critOn?CRIT_W:0)-pv)/ETA_D;if(d2>s*Ceff){critOn=false;s=0}else s-=d2/Ceff}
+        else s-=draw/Ceff;
       }
-      s=Math.max(0,Math.min(1,s));minS=Math.min(minS,s);
-      if(want){wantH++;if(lampOn)lampH++}
-      if(!critOn)critMiss++;
-      soc.push(s);lamp.push(lampOn);crit.push(critOn);why.push(reason);tb.push(T);
+      s=Math.max(0,Math.min(1,s));o.minS=Math.min(o.minS,s);
+      if(want){o.wantH++;if(lampOn)o.lampH++}
+      if(!critOn)o.critMiss++;
+      o.soc.push(s);o.lamp.push(lampOn);o.crit.push(critOn);o.chg.push(chg);o.tb.push(T);
+      o.why.push(explain(c,{h,want,lampOn,critOn,chg,cause,T,fc:Math.round(R.fc24[i]),pv}));
     }
-    out[c]={soc,lamp,crit,why,tb,lampH,wantH,critMiss,cold,waste,minS};
+    out[c]=o;
   }
   return out;
 }
-const svgNS='http://www.w3.org/2000/svg';
-function el(tag,attrs,parent){const e=document.createElementNS(svgNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent&&parent.append(e);return e}
-function drawChart(){
-  const R=REPLAY,N=R.t.length,svg=$('rpChart'),res=RP.res;svg.innerHTML='';
-  const X0=56,X1=990,W=X1-X0,x=i=>X0+W*i/(N-1);
-  const P={top:50,h:150},B={top:246,h:110},T={top:384,h:56};
-  const pvMax=Math.max(70,...R.pv,...R.dpv)*1.1;
-  const yP=v=>P.top+P.h*(1-v/pvMax),yB=v=>B.top+B.h*(1-v);
-  const tmin=Math.min(...res.s.tb)-1,tmax=Math.max(...res.s.tb)+1,yT=v=>T.top+T.h*(1-(v-tmin)/(tmax-tmin));
-  // cold shading (battery below 0 C)
-  res.s.tb.forEach((t,i)=>{if(t<0)el('rect',{x:x(i)-W/(2*(N-1)),y:B.top,width:W/(N-1)+.5,height:B.h,fill:'var(--sda)',opacity:.12},svg)});
-  // day lines and labels
-  for(let i=0;i<N;i++)if(R.hour[i]===0){el('line',{x1:x(i),x2:x(i),y1:P.top-6,y2:T.top+T.h,stroke:'var(--line)'},svg);const t=el('text',{x:x(i)+3,y:P.top-8},svg);t.textContent=R.t[i].slice(0,6)}
-  // panel labels
-  [[P.top-30,'Solar power of a 100 W panel (W)'],[B.top-10,'Battery charge'],[T.top-10,'Battery temperature']].forEach(([y,s])=>{const t=el('text',{x:X0,y:y,class:'lbl'},svg);t.textContent=s});
-  // solar area + forecast
-  let d=`M${x(0)} ${yP(0)}`;R.pv.forEach((v,i)=>d+=` L${x(i)} ${yP(v)}`);d+=` L${x(N-1)} ${yP(0)} Z`;
-  el('path',{d,fill:'var(--sun)',opacity:.55},svg);
-  let f='';R.dpv.forEach((v,i)=>f+=(i?' L':'M')+x(i)+' '+yP(v));el('path',{d:f,fill:'none',stroke:'var(--pos)','stroke-width':1.6,'stroke-dasharray':'4 3'},svg);
-  [0,Math.round(pvMax/2/10)*10].forEach(v=>{const t=el('text',{x:X0-6,y:yP(v)+4,'text-anchor':'end'},svg);t.textContent=v});
-  // battery lines
-  [['f','var(--usb)'],['s','var(--hl)']].forEach(([c,col])=>{let p='';res[c].soc.forEach((v,i)=>p+=(i?' L':'M')+x(i)+' '+yB(v));el('path',{d:p,fill:'none',stroke:col,'stroke-width':2.4},svg)});
-  [[0,'0 %'],[0.5,'50 %'],[1,'100 %']].forEach(([v,s])=>{el('line',{x1:X0,x2:X1,y1:yB(v),y2:yB(v),stroke:'var(--line)','stroke-dasharray':'2 4'},svg);const t=el('text',{x:X0-6,y:yB(v)+4,'text-anchor':'end'},svg);t.textContent=s});
-  // temperature
-  let tp='';res.s.tb.forEach((v,i)=>tp+=(i?' L':'M')+x(i)+' '+yT(v));
-  if(tmin<0&&tmax>0){el('line',{x1:X0,x2:X1,y1:yT(0),y2:yT(0),stroke:'var(--sda)','stroke-dasharray':'4 3'},svg);const t=el('text',{x:X0-6,y:yT(0)+4,'text-anchor':'end'},svg);t.textContent='0 °C'}
-  el('path',{d:tp,fill:'none',stroke:'var(--ink)','stroke-width':1.6},svg);
-  [tmin,tmax].forEach(v=>{const t=el('text',{x:X0-6,y:yT(v)+4,'text-anchor':'end'},svg);t.textContent=Math.round(v)});
-  // cursor
-  RP.cursor=el('line',{x1:x(RP.i),x2:x(RP.i),y1:P.top-6,y2:T.top+T.h,stroke:'var(--hl)','stroke-width':2},svg);
-  RP.xOf=x;
+function explain(c,x){
+  const t=String(Math.round(x.T)||0);
+  if(!x.critOn)return c==='f'?'<span class="warn">Everything is off, even the essential device.</span> The battery fell below 15 %, so the simple controller cut all power until it recovers to 25 %.':'<span class="warn">The battery is empty, so even the essential device is off.</span>';
+  let a='';
+  if(x.want&&x.lampOn)a=c==='f'?'Light ON. The simple controller does not look at tomorrow\'s weather.':x.fc<NEED_WH?`Light ON. The next 24 hours look dark (AI: ${x.fc} Wh of sun, ${NEED_WH} Wh needed), but the battery still holds enough for tonight's light and for the essential device until the sun returns.`:`Light ON. There is enough in the battery for tonight, and the AI expects ${x.fc} Wh of sun in the next 24 hours, enough for tomorrow.`;
+  else if(x.want)a=x.cause==='forecast'?`<b>Light OFF to save energy.</b> The AI says the next 24 hours bring only ${x.fc} Wh of sun, less than the ${NEED_WH} Wh needed, so it keeps the battery for the essential device.`:'<b>Light OFF.</b> The battery is low, so it saves what is left for the essential device.';
+  else a=x.pv>1?'Daytime, no light needed.':(x.h>=23||x.h<7)?'Night, everyone is asleep. Only the essential device runs.':'No light needed now.';
+  let b='';
+  if(x.chg==='charging')b=' The sun is charging the battery.';
+  else if(x.chg==='frozen')b=` <span class="warn">It is charging the battery at ${t} °C, below 0 °C. This damages a lithium battery.</span>`;
+  else if(x.chg==='blocked')b=` The battery is at ${t} °C, below 0 °C, so it is <b>not</b> charged, to protect it.`;
+  else if(x.chg==='full')b=' The battery is full.';
+  return a+b;
 }
-function drawScore(){
-  const r=RP.res,f=r.f,s=r.s;
-  const rows=[
-    ['Lamp hours served',`${f.lampH} of ${f.wantH}`,`${s.lampH} of ${s.wantH}`,s.lampH>f.lampH?'s':s.lampH<f.lampH?'f':''],
-    ['Hours the critical load was cut',f.critMiss,s.critMiss,s.critMiss<f.critMiss?'s':s.critMiss>f.critMiss?'f':''],
-    ['Hours charging below 0 °C (harms the battery)',f.cold,s.cold,s.cold<f.cold?'s':s.cold>f.cold?'f':''],
-    ['Solar energy not used (Wh)',Math.round(f.waste),Math.round(s.waste),''],
-    ['Lowest battery charge',Math.round(100*f.minS)+' %',Math.round(100*s.minS)+' %','']];
-  $('rpScore').innerHTML='<tr><th></th><th>Fixed rule</th><th>Forecast-aware</th></tr>'+rows.map(([n,a,b,w])=>`<tr><td>${n}</td><td class="${w==='f'?'better':''}">${a}</td><td class="${w==='s'?'better':''}">${b}</td></tr>`).join('');
+const ICON={
+ light:on=>`<svg viewBox="0 0 48 48"><circle cx="24" cy="20" r="12" fill="${on?'var(--sun)':'none'}" stroke="currentColor" stroke-width="2.5"/>${on?'<g stroke="var(--sun)" stroke-width="3" stroke-linecap="round"><line x1="24" y1="2" x2="24" y2="5"/><line x1="6" y1="20" x2="9" y2="20"/><line x1="39" y1="20" x2="42" y2="20"/><line x1="11" y1="7" x2="13" y2="9"/><line x1="37" y1="7" x2="35" y2="9"/></g>':''}<rect x="18" y="33" width="12" height="8" rx="2" fill="currentColor"/></svg>`,
+ dev:on=>`<svg viewBox="0 0 48 48"><rect x="6" y="24" width="36" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="14" cy="31" r="3" fill="${on?'var(--ow)':'var(--pos)'}"/><line x1="34" y1="24" x2="38" y2="10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>${on?'<path d="M30 12 a8 8 0 0 1 12 -4" fill="none" stroke="var(--ow)" stroke-width="2.5"/>':''}</svg>`,
+ bat:(p,col)=>`<svg viewBox="0 0 48 48"><rect x="6" y="14" width="34" height="22" rx="3" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="40" y="20" width="4" height="10" rx="1" fill="currentColor"/><rect x="9" y="17" width="${Math.max(1,28*p)}" height="16" rx="2" fill="${col}"/></svg>`
+};
+function renderHouse(c){
+  const R=REPLAY,i=RP.i,o=RP.res[c],p=o.soc[i],want=LAMP_H.has(R.hour[i]);
+  const light=o.lamp[i]?'is-on':want?'is-off':'is-idle';
+  const lightTxt=o.lamp[i]?'ON':want?'OFF':'not needed';
+  const col=p<0.15?'var(--pos)':p<0.35?'var(--v33)':'var(--ow)';
+  const chgTxt={charging:'charging',frozen:'<span class="warn">charging while frozen</span>',blocked:'not charging (below 0 °C)',full:'full',none:o.crit[i]?'in use':'off'}[o.chg[i]];
+  $(c==='f'?'wtDevF':'wtDevS').innerHTML=
+   `<div class="dev ${light}">${ICON.light(o.lamp[i])}Evening light<span class="st">${lightTxt}</span></div>`+
+   `<div class="dev ${o.crit[i]?'is-on':'is-off'}">${ICON.dev(o.crit[i])}Essential device<span class="st">${o.crit[i]?'ON':'OFF'}</span></div>`+
+   `<div class="dev ${p<0.15?'is-off':'is-on'}">${ICON.bat(p,col)}Battery ${Math.round(100*p)} %<span class="st" style="color:var(--mute)">${Math.round(o.tb[i])||0} °C, ${chgTxt}</span></div>`;
+  $(c==='f'?'wtSayF':'wtSayS').innerHTML=o.why[i];
 }
-function rpApply(){
-  const R=REPLAY,i=RP.i,c=RP.res[RP.show];
-  if(RP.cursor)RP.cursor.setAttribute('x1',RP.xOf(i)),RP.cursor.setAttribute('x2',RP.xOf(i));
-  $('rpPos').value=i;$('rpNow').textContent=R.t[i];
-  S.sun=Math.max(0,Math.min(1,R.pv[i]/85));S.snow=false;S.usb=true;S.cut=false;
-  S.lamp=c.lamp[i];S.soc=Math.max(0.03,c.soc[i]);S.min=i*60;S.sc=null;
-  S.reason=(RP.show==='s'?'<b>Forecast-aware Pi.</b> ':'<b>Fixed rule.</b> ')+c.why[i]+(c.crit[i]?'':' The critical load is off.');
-  syncInputs();
-  const m=model();
-  S.log.push(`${R.t[i].slice(7)} ${m.vpv.toFixed(2).padStart(5)} ${m.ipv.toFixed(2).padStart(5)} ${m.vbat.toFixed(2).padStart(5)} ${String(m.light).padStart(5)} ${c.tb[i].toFixed(1).padStart(5)} ${S.tEnc.toFixed(1).padStart(5)} ${m.relay?'  1':'  0'}`);
-  if(S.log.length>7)S.log.shift();
-  pulse();draw(m);
+function renderSky(){
+  const R=REPLAY,i=RP.i,pv=R.pv[i],h=R.hour[i];
+  $('wtClock').textContent=String(h).padStart(2,'0')+':00';
+  $('wtDate').textContent=R.t[i].slice(0,6)+' 2022, Naryn · outside '+(Math.round(R.tair[i])||0)+' °C';
+  const sun=pv>1,clear=pv>35;
+  $('wtSky').innerHTML=sun?`<circle cx="45" cy="32" r="16" fill="var(--sun)"/>${clear?'':'<g fill="var(--usb)" opacity=".85"><circle cx="62" cy="44" r="12"/><circle cx="78" cy="40" r="15"/><circle cx="94" cy="46" r="11"/><rect x="58" y="44" width="40" height="13" rx="6"/></g>'}`:`<circle cx="50" cy="35" r="19" fill="var(--usb)"/><circle cx="61" cy="28" r="17" fill="var(--card)"/><g fill="var(--usb)"><circle cx="92" cy="18" r="2"/><circle cx="104" cy="40" r="1.6"/><circle cx="84" cy="52" r="1.6"/></g>`;
+  $('wtSun').textContent=sun?`Panel makes ${pv.toFixed(0)} W now${clear?'':' (cloudy)'}`:'Night: the panel makes nothing';
+  const fc=R.fc24[i],frac=Math.min(1,fc/250);
+  $('wtFcFill').style.width=(100*frac)+'%';$('wtFcFill').style.background=fc>=NEED_WH?'var(--ow)':'var(--pos)';
+  $('wtFcMark').style.left=(100*NEED_WH/250)+'%';
+  $('wtFcTxt').innerHTML=`<span class="verdict" style="color:${fc>=NEED_WH?'var(--ow)':'var(--pos)'}">${Math.round(fc)} Wh, ${fc>=NEED_WH?'enough':'not enough'}</span> · needed ${NEED_WH} Wh (black line)`;
 }
-function startReplay(){
-  if(!REPLAY)return;
-  stopDay();S.replay=true;if(step!==LAST)go(LAST);
-  $('rpPlay').textContent='Pause';
-  $('controls').classList.add('locked');$('ctlNote').textContent='The replay is driving the testbed. Pause it to use the controls.';
-  clearInterval(RP.timer);
-  RP.timer=setInterval(()=>{RP.i=(RP.i+1)%REPLAY.t.length;rpApply()},+$('rpSpeed').value);
-  rpApply();
+function dayStats(){
+  const R=REPLAY,N=R.t.length,days=[];
+  for(let d=0;d*24<N;d++){
+    const a=d*24,b=Math.min(N,a+24),x={label:R.t[a].slice(0,6),sun:0,fc:R.fc24[a]};
+    for(let i=a;i<b;i++)x.sun+=R.pv[i];
+    for(const c of ['f','s']){const o=RP.res[c];let lw=0,ls=0,cm=0,fr=0;for(let i=a;i<b;i++){if(LAMP_H.has(R.hour[i])){lw++;if(o.lamp[i])ls++}if(!o.crit[i])cm++;if(c==='f'&&o.chg[i]==='frozen')fr++}x[c]={lw,ls,cm,fr}}
+    days.push(x);
+  }
+  return days;
 }
-function stopReplay(){
-  if(!S.replay)return;
-  S.replay=false;clearInterval(RP.timer);RP.timer=null;$('rpPlay').textContent='Play replay';
-  $('controls').classList.toggle('locked',step!==LAST);$('ctlNote').textContent=step===LAST?'Changes show up within a second.':'';
+function renderDays(){
+  const days=dayStats(),cur=Math.floor(RP.i/24),mx=Math.max(...days.map(d=>Math.max(d.sun,d.fc)));
+  let h='<div class="h">Day</div>'+days.map((d,k)=>`<div class="d ${k===cur?'cur':''}" data-k="${k}"><b>${d.label.replace(' ','<br>')}</b></div>`).join('');
+  h+='<div class="h">Sun (Wh)</div>'+days.map((d,k)=>`<div class="d ${k===cur?'cur':''}" data-k="${k}" title="real ${Math.round(d.sun)} Wh, forecast ${Math.round(d.fc)} Wh"><div class="sunb"><i style="height:${40*d.sun/mx}px;background:var(--sun)"></i><i style="height:${40*d.fc/mx}px;background:var(--pos)"></i></div>${Math.round(d.sun)}</div>`).join('');
+  for(const [c,name] of [['f','Simple'],['s','Smart']]){
+    h+=`<div class="h">${name}</div>`+days.map((d,k)=>{const x=d[c],cls=x.cm>0?'bad':x.ls<x.lw?'mid':'ok';
+      const txt=x.cm>0?`device off ${x.cm} h`:`light ${x.ls}/${x.lw} h`;
+      return `<div class="d ${cls} ${k===cur?'cur':''}" data-k="${k}"><span class="big">${txt}</span>${x.fr?`<br><span class="warn">frozen charge ${x.fr} h</span>`:''}</div>`}).join('');
+  }
+  $('wtDays').innerHTML=h;
+  $('wtDays').querySelectorAll('.d').forEach(e=>e.onclick=()=>{RP.i=Math.min(REPLAY.t.length-1,+e.dataset.k*24+18);render()});
+}
+function renderResult(){
+  const f=RP.res.f,s=RP.res.s;
+  const card=(q,a,b,better)=>`<div class="resc"><div class="q">${q}</div><div class="nums"><div class="${better==='f'?'win':''}">Simple<b>${a}</b></div><div class="${better==='s'?'win':''}">Smart<b>${b}</b></div></div></div>`;
+  $('wtRes').innerHTML=
+    card('Hours the essential device had no power',f.critMiss,s.critMiss,s.critMiss<f.critMiss?'s':s.critMiss>f.critMiss?'f':'')+
+    card('Hours of evening light (of '+f.wantH+')',f.lampH,s.lampH,s.lampH>f.lampH?'s':s.lampH<f.lampH?'f':'')+
+    card('Hours charging a frozen battery (damage)',f.cold,s.cold,s.cold<f.cold?'s':s.cold>f.cold?'f':'');
+  let t;
+  if(RP.warm>0&&s.critMiss<f.critMiss)t=`Over these 14 days the smart controller kept the essential device on for ${s.critMiss===0?'every hour':`all but ${s.critMiss} hours`}, while the simple controller left it without power for ${f.critMiss} hours. The price was ${f.lampH-s.lampH} fewer hours of evening light, switched off on purpose before dark days. It also never charged a frozen battery${f.cold?`, which the simple controller did for ${f.cold} hours`:''}.`;
+  else t=`With the battery outside in the cold, it is below 0 °C most of the time, so it can almost never be charged safely. The smart controller refuses to charge it and runs short too (${s.critMiss} hours without the essential device); the simple controller keeps going only by charging a frozen battery for ${f.cold} hours, which damages it. This is why the testbed needs an insulated box.`;
+  $('wtConcl').textContent=t;
+}
+function render(){renderSky();renderHouse('f');renderHouse('s');renderDays()}
+function recompute(){RP.res=runReplay(RP.warm);renderResult();render()}
+function stopReplay(){if(RP&&RP.timer){clearInterval(RP.timer);RP.timer=null;$('wtPlay').textContent='▶ Play'}}
+function playReplay(){stopReplay();$('wtPlay').textContent='❚❚ Pause';RP.timer=setInterval(()=>{if(RP.i>=REPLAY.t.length-1){stopReplay();return}RP.i++;render()},+$('wtSpeed').value)}
+function showTab(t){
+  const rep=t==='replay';
+  $('tabW').classList.toggle('on',!rep);$('tabR').classList.toggle('on',rep);
+  $('wiringIntro').classList.toggle('hide',rep);$('wiringApp').classList.toggle('hide',rep);$('replayBand').classList.toggle('hide',!rep);
+  if(!rep)stopReplay();
+  history.replaceState(null,'',rep?'#winter-test':location.pathname+location.search);
 }
 function initReplay(){
-  if(!REPLAY){$('replayBand').classList.add('hide');return}
-  $('rpPos').max=REPLAY.t.length-1;
-  RP.res=runReplay(RP.warm);drawChart();drawScore();$('rpNow').textContent=REPLAY.t[0];
-  $('rpPlay').onclick=()=>S.replay?stopReplay():startReplay();
-  $('rpSpeed').onchange=()=>{if(S.replay)startReplay()};
-  $('rpPos').oninput=e=>{RP.i=+e.target.value;if(step!==LAST)go(LAST);rpApply()};
-  $('rpWarm').oninput=e=>{RP.warm=+e.target.value;$('rpWarmVal').textContent='+'+RP.warm+' °C';RP.res=runReplay(RP.warm);drawChart();drawScore();if(S.replay)rpApply()};
-  $('rpShowS').onclick=()=>{RP.show='s';$('rpShowS').classList.add('on');$('rpShowF').classList.remove('on');if(S.replay||step===LAST)rpApply()};
-  $('rpShowF').onclick=()=>{RP.show='f';$('rpShowF').classList.add('on');$('rpShowS').classList.remove('on');if(S.replay||step===LAST)rpApply()};
+  $('tabW').onclick=()=>showTab('wiring');$('tabR').onclick=()=>showTab('replay');
+  if(!REPLAY){$('tabR').classList.add('hide');return}
+  const where=()=>$('wtWhere').textContent=RP.warm?'Assumed 10 °C warmer than the outside air (to be measured on the testbed).':'The battery is as cold as the outside air: the worst case.';
+  $('wtBox').onclick=()=>{RP.warm=10;$('wtBox').classList.add('on');$('wtCold').classList.remove('on');where();recompute()};
+  $('wtCold').onclick=()=>{RP.warm=0;$('wtCold').classList.add('on');$('wtBox').classList.remove('on');where();recompute()};
+  $('wtPlay').onclick=()=>RP.timer?stopReplay():playReplay();
+  $('wtPrev').onclick=()=>{stopReplay();RP.i=Math.max(0,RP.i-1);render()};
+  $('wtNext').onclick=()=>{stopReplay();RP.i=Math.min(REPLAY.t.length-1,RP.i+1);render()};
+  $('wtSpeed').onchange=()=>{if(RP.timer)playReplay()};
+  RP.i=17;where();recompute();
+  if(location.hash==='#winter-test')showTab('replay');
 }
 initReplay();
 </script>
