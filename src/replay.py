@@ -287,13 +287,17 @@ def main(argv=None):
 
 
 def check_locked(start, days):
-    """2023-2024 are the locked test years: refuse to use them before the final evaluation."""
+    """Training 2015-2021 (allowed, with a note), validation 2022 (fair check),
+    test 2023-2024 (locked: refused until the final evaluation)."""
     t0 = pd.Timestamp(start)
     t1 = t0 + pd.Timedelta(days=days)
     if t1.year >= 2023 or t0.year >= 2023:
         sys.exit("2023-2024 are locked test years (used only in the final evaluation). Choose a date up to 2022.")
     if t0.year < 2015:
         sys.exit("The cleaned data starts in 2015.")
+    if t0.year <= 2021:
+        print("Note: this date is in the training years (2015-2021). The model has already seen it, "
+              "so the forecast looks better than its real accuracy. Use 2022 for a fair check.")
 
 
 if __name__ == "__main__":
