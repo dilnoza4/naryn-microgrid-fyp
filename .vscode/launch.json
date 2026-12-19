@@ -87,8 +87,8 @@
     { "id": "date", "type": "promptString", "description": "Date (YYYY-MM-DD, 2015-2022)", "default": "2022-11-22" },
     { "id": "hour", "type": "promptString", "description": "Hour the forecast is made (0-23, Naryn time)", "default": "7" },
     { "id": "temp", "type": "promptString", "description": "Battery temperature in degC", "default": "-15" },
-    { "id": "start", "type": "promptString", "description": "Start date (YYYY-MM-DD, 2015-2022)", "default": "2022-01-10" },
-    { "id": "days", "type": "promptString", "description": "Number of days", "default": "7" },
+    { "id": "start", "type": "promptString", "description": "Start date (YYYY-MM-DD, 2015-2022)", "default": "2022-12-01" },
+    { "id": "days", "type": "promptString", "description": "Number of days", "default": "10" },
     { "id": "box", "type": "promptString", "description": "Box warming in degC (10 = insulated box, 0 = outside)", "default": "10" }
   ]
 }
