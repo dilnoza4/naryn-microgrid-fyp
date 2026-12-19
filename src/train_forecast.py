@@ -1,4 +1,4 @@
-"""Train and validate the first 24-hour solar forecasters (FYP I, Milestone 2).
+"""Train and validate the 24-hour solar forecasters.
 
 Models (all predict the clear-sky index kt for hours t+1..t+24; GHI = kt * clear-sky):
   persistence           GHI(t+h) = GHI(t+h-24)
@@ -9,7 +9,7 @@ Models (all predict the clear-sky index kt for hours t+1..t+24; GHI = kt * clear
   lightgbm_q20          gradient-boosted trees, 20 % lower quantile (cautious forecast)
 
 Data: train 2015-2021, validation 2022. The 2023-2024 test years are NOT touched here,
-as stated in the proposal (they are used once, for the final evaluation).
+as planned (they are used once, for the final evaluation).
 
 Usage: python train_forecast.py <project_root>
 """

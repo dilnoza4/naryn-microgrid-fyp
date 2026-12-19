@@ -1,4 +1,4 @@
-"""Temperature-aware battery limits for the dispatch optimiser (Equations 4-6 of the proposal).
+"""Temperature-aware battery limits for the dispatch optimiser (energy, discharge and charge limits).
 
 The Panasonic 18650PF fit (models/battery_model.json) gives the SHAPE of the cold effect.
 The actual size and ratings come from the testbed battery's datasheet / capacity test:

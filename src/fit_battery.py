@@ -5,7 +5,7 @@
   SOC shape       g(SOC) = R(SOC) / R(20-80 %)    averaged over temperatures
   OCV(SOC)        rested voltage before pulses, averaged over temperatures
 
-Validation (proposal RQ2/O4): fit on 25, 10, 0, -20 C and predict -10 C; compare with a
+Validation: fit on 25, 10, 0, -20 C and predict -10 C; compare with a
 model that ignores temperature. Success = capacity error below 5 %.
 The final model is refitted on all five temperatures and written to models/battery_model.json.
 

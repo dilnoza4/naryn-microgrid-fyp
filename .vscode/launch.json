@@ -2,6 +2,51 @@
   "version": "0.2.0",
   "configurations": [
     {
+      "name": "DEMO 1. AI forecast for a date and hour (asks)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/demo.py",
+      "args": ["forecast", "--date", "${input:date}", "--hour", "${input:hour}"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "DEMO 2. Battery at a temperature (asks)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/demo.py",
+      "args": ["battery", "--temp", "${input:temp}"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "DEMO 3. Winter test: simple vs smart controller",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/demo.py",
+      "args": ["replay"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "DEMO 4. Winter test for another period (asks)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/demo.py",
+      "args": ["replay", "--start", "${input:start}", "--days", "${input:days}", "--box", "${input:box}"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Run unit tests",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["-v", "tests"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
       "name": "1. Train forecasting models",
       "type": "debugpy",
       "request": "launch",
@@ -36,15 +81,14 @@
       "args": ["."],
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal"
-    },
-    {
-      "name": "Run unit tests",
-      "type": "debugpy",
-      "request": "launch",
-      "module": "pytest",
-      "args": ["-q", "tests"],
-      "cwd": "${workspaceFolder}",
-      "console": "integratedTerminal"
     }
+  ],
+  "inputs": [
+    { "id": "date", "type": "promptString", "description": "Date (YYYY-MM-DD, 2015-2022)", "default": "2022-11-22" },
+    { "id": "hour", "type": "promptString", "description": "Hour the forecast is made (0-23, Naryn time)", "default": "7" },
+    { "id": "temp", "type": "promptString", "description": "Battery temperature in degC", "default": "-15" },
+    { "id": "start", "type": "promptString", "description": "Start date (YYYY-MM-DD, 2015-2022)", "default": "2022-01-10" },
+    { "id": "days", "type": "promptString", "description": "Number of days", "default": "7" },
+    { "id": "box", "type": "promptString", "description": "Box warming in degC (10 = insulated box, 0 = outside)", "default": "10" }
   ]
 }

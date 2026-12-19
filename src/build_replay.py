@@ -13,6 +13,7 @@ plus lookup tables from the fitted battery model (models/battery_model.json):
   capacity ratio, discharge-power factor and charge-power factor for -30..30 degC.
 
 The simulator runs two controllers on these hours (fixed rules vs forecast-aware).
+Inputs come from src/replay.py (load_inputs), so the web page and the Python replay match.
 Usage: python src/build_replay.py .
 """
 import json
@@ -20,56 +21,31 @@ import re
 import sys
 from pathlib import Path
 
-import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).parent))
-from battery_model import BatteryLimits  # noqa: E402
-from features import CS_MIN, build_dataset  # noqa: E402
-from train_forecast import FEATURES  # noqa: E402
+from replay import BatteryTables, load_inputs  # noqa: E402
 
-START, END = "2022-11-16 00:00", "2022-11-29 23:00"     # local time, Asia/Bishkek
-PV_PER_GHI = 0.085                                      # W of panel output per W/m2 of sunlight
-TZ = "Asia/Bishkek"
+START, DAYS = "2022-11-16", 14                           # local time, Asia/Bishkek
 
 
 def main(root):
     root = Path(root)
-    clean = pd.read_csv(root / "data/clean/naryn_hourly_clean.csv", index_col="time_utc",
-                        parse_dates=True)
-    clim = pd.read_csv(root / "models/climatology_kt.csv", index_col=[0, 1]).iloc[:, 0]
-    df = pd.DataFrame({"ghi": clean.nasa_ghi, "t2m": clean.t2m_site,
-                       "snow": clean.snow_on_ground.astype(int)})["2022-11-12":"2022-12-02"]
-    ds = build_dataset(df, clim)
-    cs = ds.cs_target.fillna(0).to_numpy()
-    for name in ["lightgbm", "lightgbm_q20"]:
-        k = lgb.Booster(model_file=str(root / f"models/{name}.txt")).predict(ds[FEATURES])
-        ds[name] = np.where(cs > CS_MIN, np.clip(k, 0, 1.5) * cs, 0.0) * PV_PER_GHI   # W
-
-    hours = pd.date_range(pd.Timestamp(START, tz=TZ), pd.Timestamp(END, tz=TZ), freq="h")
-    hours_utc = hours.tz_convert("UTC")
-    fc24 = ds.groupby(level=0)[["lightgbm_q20", "lightgbm"]].sum()          # issue time -> Wh
-    ahead = ds[(ds.h == 24) & ds.target_time.notna()].set_index("target_time")[["lightgbm", "lightgbm_q20"]]
-    rows = clean.loc[hours_utc]
+    inp = load_inputs(root, START, DAYS)                 # same code as the Python replay
+    hours = inp.index
     data = {
         "period": "16–29 November 2022, Naryn",
         "t": [h.strftime("%d %b %H:%M") for h in hours],
-        "hour": [int(h.hour) for h in hours],
-        "pv": (rows.nasa_ghi * PV_PER_GHI).round(1).tolist(),
-        "tair": rows.t2m_site.round(1).tolist(),
-        "fc24": fc24.loc[hours_utc, "lightgbm_q20"].round(0).tolist(),
-        "fc24p": fc24.loc[hours_utc, "lightgbm"].round(0).tolist(),
-        "dpv": ahead.reindex(hours_utc)["lightgbm"].fillna(0).round(1).tolist(),
-        "dq": ahead.reindex(hours_utc)["lightgbm_q20"].fillna(0).round(1).tolist(),
+        "hour": [int(h) for h in inp.hour],
+        "pv": inp.pv.tolist(),
+        "tair": inp.tair.tolist(),
+        "fc24": inp.fc24.tolist(),
+        "fc24p": inp.fc24p.tolist(),
+        "dpv": inp.dpv.tolist(),
+        "dq": inp.dq.tolist(),
     }
-    # battery model lookup tables (fractions of the rated values)
-    lim = BatteryLimits(e_nom_wh=1.0, p_dis_rated_w=1.0, p_ch_rated_w=1.0)
-    temps = list(range(-30, 31))
-    data["bat"] = {"t0": -30,
-                   "cap": [round(lim.capacity_ratio(t), 4) for t in temps],
-                   "pdis": [round(lim.p_dis_max_w(t, 0.5), 4) for t in temps],
-                   "pch": [round(lim.p_ch_max_w(t, 0.5), 4) for t in temps]}
+    data["bat"] = BatteryTables().as_dict()             # battery model lookup tables
 
     # real values for the summary
     a = np.array(data["pv"])
