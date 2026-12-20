@@ -182,3 +182,9 @@ the insulated box is needed. In the coldest weeks the +10 °C box is not enough 
 is below 0 °C 73 % of the time, the smart controller loses the router for 29 h, and the simple one keeps it on
 only by charging a frozen battery for 26 h. A heated box and a controller that also plans for blocked charging are next steps. The house (3 W router, 10 W lamp) and the +10 °C box are assumptions; the indoor testbed
 will check the replay against measured battery and load data.
+
+## Acknowledgements
+
+Data: NASA POWER, ERA5 and ERA5-Land (Copernicus, via Open-Meteo), Meteostat and the Panasonic 18650PF dataset (Kollmeyer, 2018); see [data/README.md](data/README.md).
+
+The code and documentation in this repository, including this README, were developed with help from Claude (Anthropic), an AI coding assistant. The project design, experiments and checking of all results are by the author.
