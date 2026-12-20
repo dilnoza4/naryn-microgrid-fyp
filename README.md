@@ -187,4 +187,4 @@ will check the replay against measured battery and load data.
 
 Data: NASA POWER, ERA5 and ERA5-Land (Copernicus, via Open-Meteo), Meteostat and the Panasonic 18650PF dataset (Kollmeyer, 2018); see [data/README.md](data/README.md).
 
-The code and documentation in this repository, including this README, were developed with help from Claude (Anthropic), an AI coding assistant. The project design, experiments and checking of all results are by the author.
+This README was written with help from Claude (Anthropic), an AI assistant.
