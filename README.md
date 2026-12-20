@@ -30,7 +30,7 @@ Until the hardware is built, the "every hour" part runs as a **replay** on real 
 | Temperature-aware battery model | **Working**, fitted on real lab data, 8 unit tests |
 | Simple and smart controllers, winter replay | **Working in simulation** (real weather and forecasts, modelled house) |
 | Web simulator: winter test and step-by-step wiring guide | **Working** (visualisation of the same replay and the wiring plan) |
-| Physical testbed, ESP8266 firmware, Pi logger, outdoor test | **Not built yet**; next phase |
+| Indoor testbed (panel at a window), ESP8266 firmware, Pi logger | **Not built yet**; next phase |
 | 24-hour optimiser (MPC) controller | **Planned** for the next phase; the smart controller here is a first rule-based version |
 
 ## Installation
@@ -180,5 +180,5 @@ The web simulator uses exactly the same inputs and rules (checked by `tests/test
 With the battery outside, the smart controller refuses to charge below 0 °C and also runs short:
 the insulated box is needed. In the coldest weeks the +10 °C box is not enough either: in 10–16 January 2022 (mean air −15 °C) the battery
 is below 0 °C 73 % of the time, the smart controller loses the router for 29 h, and the simple one keeps it on
-only by charging a frozen battery for 26 h. A heated box and a controller that also plans for blocked charging are next steps. The house (3 W router, 10 W lamp) and the +10 °C box are assumptions
-that the outdoor testbed will measure in the next phase.
+only by charging a frozen battery for 26 h. A heated box and a controller that also plans for blocked charging are next steps. The house (3 W router, 10 W lamp) and the +10 °C box are assumptions; the indoor testbed
+will check the replay against measured battery and load data.
