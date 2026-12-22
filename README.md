@@ -29,7 +29,7 @@ Until the hardware is built, the "every hour" part runs as a **replay** on real 
 | 24-hour solar forecast (LightGBM, best + cautious) | **Working**, trained and validated on real data |
 | Temperature-aware battery model | **Working**, fitted on real lab data, 8 unit tests |
 | Simple and smart controllers, winter replay | **Working in simulation** (real weather and forecasts, modelled house) |
-| Web simulator: winter test and step-by-step wiring guide | **Working** (visualisation of the same replay and the wiring plan) |
+| Web simulator: winter test with a "What if?" panel (period, battery, loads, box) and step-by-step wiring guide | **Working** (visualisation of the same replay and the wiring plan) |
 | Indoor testbed (panel at a window), ESP8266 firmware, Pi logger | **Not built yet**; next phase |
 | 24-hour optimiser (MPC) controller | **Planned** for the next phase; the smart controller here is a first rule-based version |
 

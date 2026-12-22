@@ -27,16 +27,22 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).parent))
 from replay import BatteryTables, load_inputs  # noqa: E402
 
-START, DAYS = "2022-11-16", 14                           # local time, Asia/Bishkek
+START, DAYS = "2022-11-16", 14                           # default period (local time, Asia/Bishkek)
+# Periods offered in the simulator's "What if?" panel (all in 2015-2022; 2023-2024 stay locked)
+PERIODS = [
+    ("nov22", "16–29 Nov 2022 · dark days", "November 2022", "2022-11-16", 14),
+    ("dec22", "1–10 Dec 2022", "December 2022", "2022-12-01", 10),
+    ("feb22", "1–14 Feb 2022 · very cold", "February 2022", "2022-02-01", 14),
+    ("jun22", "1–7 Jun 2022 · summer", "June 2022", "2022-06-01", 7),
+]
+FIELDS = ["t", "hour", "pv", "tair", "fc24", "fc24p", "dpv", "dq"]
 
 
-def main(root):
-    root = Path(root)
-    inp = load_inputs(root, START, DAYS)                 # same code as the Python replay
-    hours = inp.index
-    data = {
-        "period": "16–29 November 2022, Naryn",
-        "t": [h.strftime("%d %b %H:%M") for h in hours],
+def period_data(root, start, days):
+    """Hourly inputs of one period, computed by the same code as the Python replay."""
+    inp = load_inputs(root, start, days)
+    return {
+        "t": [h.strftime("%d %b %H:%M") for h in inp.index],
         "hour": [int(h) for h in inp.hour],
         "pv": inp.pv.tolist(),
         "tair": inp.tair.tolist(),
@@ -45,6 +51,18 @@ def main(root):
         "dpv": inp.dpv.tolist(),
         "dq": inp.dq.tolist(),
     }
+
+
+def main(root):
+    root = Path(root)
+    periods = []
+    for pid, label, month, start, days in PERIODS:
+        d = period_data(root, start, days)
+        periods.append({"id": pid, "label": label, "month": month, "start": start, "days": days, **d})
+    data = {"period": "16–29 November 2022, Naryn"}
+    data.update({k: periods[0][k] for k in FIELDS})      # default period at the top level
+    hours = pd.DatetimeIndex(pd.date_range(pd.Timestamp(START), periods=DAYS * 24, freq="h"))
+    data["periods"] = periods
     data["bat"] = BatteryTables().as_dict()             # battery model lookup tables
 
     # real values for the summary

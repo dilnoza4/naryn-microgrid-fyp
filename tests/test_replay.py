@@ -77,3 +77,18 @@ def test_locked_test_years_are_refused():
     with pytest.raises(SystemExit):
         replay.check_locked("2023-01-05", 3)
     replay.check_locked("2022-11-16", 14)      # validation year is allowed
+
+
+def test_web_simulator_periods_match_the_data_and_models():
+    """Every period offered in the web simulator equals a fresh computation from the data and models."""
+    import json
+    import re
+    import numpy as np
+    html = (ROOT / "docs/index.html").read_text(encoding="utf-8")
+    data = json.loads(re.search(r"/\*REPLAY_DATA_START\*/(.*?)/\*REPLAY_DATA_END\*/", html, re.S).group(1))
+    assert data["periods"][0]["t"] == data["t"]                # default period is the first one
+    for p in data["periods"]:
+        assert p["start"] < "2023"                              # never the locked test years
+        fresh = replay.load_inputs(ROOT, p["start"], p["days"])
+        for k in ["pv", "tair", "fc24"]:
+            assert np.allclose(fresh[k].to_numpy(), p[k]), (p["id"], k)
