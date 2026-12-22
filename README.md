@@ -2,7 +2,8 @@
 
 Code and data for "AI-Driven Microgrid Energy Management System for Remote Communities: Naryn", a final year project at the University of Central Asia by Dilnoza Baidulloeva. The case study is a small off-grid solar-battery system on the UCA Naryn campus, Kyrgyzstan (41.43 N, 75.99 E, about 2040 m).
 
-- **Simulator (runs in any browser):** https://dilnoza4.github.io/naryn-microgrid-fyp/ ([docs/index.html](docs/index.html))
+- **Simulator v0.7 (current, with the What-if panel):** https://dilnoza4.github.io/naryn-microgrid-fyp/
+- **Simulator v0.6:** https://dilnoza4.github.io/naryn-microgrid-fyp/v0.6/
 - **Data:** [data/README.md](data/README.md) (sources, columns, cleaning steps, limitations)
 - **Wiring plan:** [docs/WIRING.md](docs/WIRING.md)
 
