@@ -175,8 +175,9 @@ def decide_smart(soc, cap_wh, pv_w, fc24_wh, want_lamp, house):
 
 
 # ---------------------------------------------------------------- replay
-def run(inputs, house=None, tables=None, controller="smart"):
-    """Replay one controller through all hours. Returns a dict with per-hour lists and totals."""
+def run(inputs, house=None, tables=None, controller="smart", protect_simple=False):
+    """Replay one controller through all hours. Returns a dict with per-hour lists and totals.
+    protect_simple=True gives the simple controller the same cold-charging rules as the smart one."""
     house = house or House()
     tables = tables or BatteryTables()
     soc, cut = house.start_soc, False
@@ -191,6 +192,9 @@ def run(inputs, house=None, tables=None, controller="smart"):
         if controller == "simple":
             router, lamp, cut = decide_simple(soc, cut, want)
             charge_ok, p_charge = True, house.p_charge_w
+            if protect_simple:
+                charge_ok = t_bat >= NO_CHARGE_BELOW_C
+                p_charge = house.p_charge_w * tables.charge_power(t_bat)
         else:
             router, lamp, reason = decide_smart(soc, cap_wh, pv, fc24, want, house)
             charge_ok = t_bat >= NO_CHARGE_BELOW_C

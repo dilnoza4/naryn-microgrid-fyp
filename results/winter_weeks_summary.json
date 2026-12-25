@@ -1,0 +1,198 @@
+{
+ "box_10": {
+  "totals": {
+   "no_forecast": {
+    "router_off_h": 141,
+    "lamp_off_h": 120,
+    "ens_critical_wh": 423.0,
+    "ens_total_wh": 1623.0,
+    "frozen_charge_h": 0,
+    "battery_below0_h": 1280
+   },
+   "perfect": {
+    "router_off_h": 129,
+    "lamp_off_h": 128,
+    "ens_critical_wh": 387.0,
+    "ens_total_wh": 1667.0,
+    "frozen_charge_h": 0,
+    "battery_below0_h": 1280
+   },
+   "simple": {
+    "router_off_h": 54,
+    "lamp_off_h": 6,
+    "ens_critical_wh": 162.0,
+    "ens_total_wh": 222.0,
+    "frozen_charge_h": 253,
+    "battery_below0_h": 1280
+   },
+   "simple_prot": {
+    "router_off_h": 419,
+    "lamp_off_h": 86,
+    "ens_critical_wh": 1257.0,
+    "ens_total_wh": 2117.0,
+    "frozen_charge_h": 0,
+    "battery_below0_h": 1280
+   },
+   "smart": {
+    "router_off_h": 125,
+    "lamp_off_h": 131,
+    "ens_critical_wh": 375.0,
+    "ens_total_wh": 1685.0,
+    "frozen_charge_h": 0,
+    "battery_below0_h": 1280
+   }
+  },
+  "router_off_h: smart - simple, mean per week [95 % CI]": [
+   3.55,
+   -2.3,
+   11.0,
+   "better 5, equal 10, worse 5"
+  ],
+  "router_off_h: smart - simple_prot, mean per week [95 % CI]": [
+   -14.7,
+   -24.1,
+   -6.4,
+   "better 11, equal 9, worse 0"
+  ],
+  "router_off_h: smart - no_forecast, mean per week [95 % CI]": [
+   -0.8,
+   -2.2,
+   0.0,
+   "better 3, equal 17, worse 0"
+  ],
+  "ens_total_wh: smart - simple, mean per week [95 % CI]": [
+   73.15,
+   20.95,
+   135.95,
+   "better 2, equal 8, worse 10"
+  ],
+  "ens_total_wh: smart - simple_prot, mean per week [95 % CI]": [
+   -21.6,
+   -39.8,
+   -6.75,
+   "better 10, equal 8, worse 2"
+  ],
+  "ens_total_wh: smart - no_forecast, mean per week [95 % CI]": [
+   3.1,
+   0.75,
+   5.95,
+   "better 0, equal 14, worse 6"
+  ],
+  "frozen_charge_h: smart - simple, mean per week [95 % CI]": [
+   -12.65,
+   -17.85,
+   -7.7,
+   "better 14, equal 6, worse 0"
+  ],
+  "frozen_charge_h: smart - simple_prot, mean per week [95 % CI]": [
+   0.0,
+   0.0,
+   0.0,
+   "better 0, equal 20, worse 0"
+  ],
+  "frozen_charge_h: smart - no_forecast, mean per week [95 % CI]": [
+   0.0,
+   0.0,
+   0.0,
+   "better 0, equal 20, worse 0"
+  ]
+ },
+ "box_0": {
+  "totals": {
+   "no_forecast": {
+    "router_off_h": 1092,
+    "lamp_off_h": 592,
+    "ens_critical_wh": 3276.0,
+    "ens_total_wh": 9196.0,
+    "frozen_charge_h": 0,
+    "battery_below0_h": 2538
+   },
+   "perfect": {
+    "router_off_h": 1082,
+    "lamp_off_h": 596,
+    "ens_critical_wh": 3246.0,
+    "ens_total_wh": 9206.0,
+    "frozen_charge_h": 0,
+    "battery_below0_h": 2538
+   },
+   "simple": {
+    "router_off_h": 57,
+    "lamp_off_h": 9,
+    "ens_critical_wh": 171.0,
+    "ens_total_wh": 261.0,
+    "frozen_charge_h": 598,
+    "battery_below0_h": 2538
+   },
+   "simple_prot": {
+    "router_off_h": 1965,
+    "lamp_off_h": 564,
+    "ens_critical_wh": 5895.0,
+    "ens_total_wh": 11535.0,
+    "frozen_charge_h": 0,
+    "battery_below0_h": 2538
+   },
+   "smart": {
+    "router_off_h": 1072,
+    "lamp_off_h": 600,
+    "ens_critical_wh": 3216.0,
+    "ens_total_wh": 9216.0,
+    "frozen_charge_h": 0,
+    "battery_below0_h": 2538
+   }
+  },
+  "router_off_h: smart - simple, mean per week [95 % CI]": [
+   50.75,
+   32.7,
+   68.15,
+   "better 2, equal 3, worse 15"
+  ],
+  "router_off_h: smart - simple_prot, mean per week [95 % CI]": [
+   -44.65,
+   -54.9,
+   -33.5,
+   "better 17, equal 3, worse 0"
+  ],
+  "router_off_h: smart - no_forecast, mean per week [95 % CI]": [
+   -1.0,
+   -2.2,
+   -0.15,
+   "better 4, equal 16, worse 0"
+  ],
+  "ens_total_wh: smart - simple, mean per week [95 % CI]": [
+   447.75,
+   308.6,
+   574.3,
+   "better 1, equal 3, worse 16"
+  ],
+  "ens_total_wh: smart - simple_prot, mean per week [95 % CI]": [
+   -115.95,
+   -146.3,
+   -82.95,
+   "better 16, equal 3, worse 1"
+  ],
+  "ens_total_wh: smart - no_forecast, mean per week [95 % CI]": [
+   1.0,
+   -0.5,
+   3.45,
+   "better 1, equal 17, worse 2"
+  ],
+  "frozen_charge_h: smart - simple, mean per week [95 % CI]": [
+   -29.9,
+   -36.8,
+   -22.8,
+   "better 19, equal 1, worse 0"
+  ],
+  "frozen_charge_h: smart - simple_prot, mean per week [95 % CI]": [
+   0.0,
+   0.0,
+   0.0,
+   "better 0, equal 20, worse 0"
+  ],
+  "frozen_charge_h: smart - no_forecast, mean per week [95 % CI]": [
+   0.0,
+   0.0,
+   0.0,
+   "better 0, equal 20, worse 0"
+  ]
+ }
+}

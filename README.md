@@ -59,7 +59,9 @@ All commands run from the repository root. In VS Code the same commands are in *
 | Battery limits at a chosen temperature | `python src/demo.py battery --temp -15` |
 | Winter test, simple vs smart controller (same as the web page) | `python src/demo.py replay` |
 | Winter test for another period / settings | `python src/demo.py replay --start 2022-01-10 --days 7 --box 0 --lamp-w 15` |
-| All unit tests (16) | `python -m pytest -v` |
+| All unit tests (17) | `python -m pytest -v` |
+| Replay of all 20 winter weeks and the battery-box test | `python src/winter_weeks.py .` |
+| Confidence intervals of the forecast improvement | `python src/forecast_ci.py .` |
 | Retrain the forecast models (about 1.5 min) | `python src/train_forecast.py .` |
 | Rebuild the web simulator's data from the models | `python src/build_replay.py .` |
 

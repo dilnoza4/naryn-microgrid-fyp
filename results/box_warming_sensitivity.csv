@@ -1,0 +1,6 @@
+box_warming_c,simple_router_off_h,simple_ens_total_wh,simple_frozen_charge_h,battery_below0_h,simple_prot_router_off_h,simple_prot_ens_total_wh,smart_router_off_h,smart_ens_total_wh
+0.0,57,261.0,598,2538,1965,11535.0,1072,9216.0
+5.0,59,237.0,487,2088,1606,9268.0,853,7459.0
+10.0,54,222.0,253,1280,419,2117.0,125,1685.0
+15.0,47,201.0,114,632,75,305.0,0,260.0
+20.0,39,167.0,39,215,42,186.0,1,183.0
